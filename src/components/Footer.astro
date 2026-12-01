@@ -34,20 +34,18 @@ const links = [
   <nav>
     <h6 class="footer-title font-orbitron">Social</h6>
     <div class="grid grid-flow-col gap-4">
-      {
-        links.map(({ href, icon, label }) => (
-          <div class="tooltip" data-tip={label}>
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={label}
-            >
-              <Icon name={icon} class="h-6 w-6" />
-            </a>
-          </div>
-        ))
-      }
+      {links.map(({ href, icon, label }) => (
+        <div class="tooltip" data-tip={label}>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={label}
+          >
+            <Icon name={icon} class="h-6 w-6" />
+          </a>
+        </div>
+      ))}
     </div>
   </nav>
 </footer>

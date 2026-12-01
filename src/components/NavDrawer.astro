@@ -37,7 +37,10 @@ export interface Props {
   </div>
 
   <div class="drawer-side z-10">
-    <label for={drawerId} class="drawer-overlay" aria-label="close sidebar"
+    <label
+      for={drawerId}
+      class="drawer-overlay"
+      aria-label="close sidebar"
     ></label>
 
     <div
@@ -47,9 +50,7 @@ export interface Props {
           "polygon(0 0, 0 30%, 60px calc(30% + 60px), 60px calc(100% - 160px), 0 calc(100% - 100px), 0 100%, 100% 100%, 100% 0)",
       }}
     >
-      <div
-        class="relative flex flex-col overflow-y-hidden bg-gray-800 p-2 pl-16"
-      >
+      <div class="relative flex flex-col overflow-y-hidden bg-gray-800 p-2 pl-16">
         <label
           class="absolute top-0 right-0 z-20 h-16 w-16"
           for={drawerId}
@@ -57,44 +58,35 @@ export interface Props {
         >
           <Icon name="ri:close-fill" class="h-16 w-16 p-4 text-gray-50" />
         </label>
-        <TypoGraphy
-          class="pointer-events-none absolute h-full w-auto py-4 text-gray-700"
-        />
-        <div
-          class="flex h-full w-full flex-col justify-between overflow-y-auto pt-24 pl-8"
-        >
+        <TypoGraphy class="pointer-events-none absolute h-full w-auto py-4 text-gray-700" />
+        <div class="flex h-full w-full flex-col justify-between overflow-y-auto pt-24 pl-8">
           <ul class="flex flex-col gap-8">
-            {
-              links.map((link) => (
-                <li class="font-orbitron relative flex text-2xl tracking-wider text-gray-100 after:h-0.5 after:w-0 after:bg-white after:duration-200 hover:after:w-full">
-                  <a href={link.href} class="flex w-full justify-end p-2">
-                    {link.label}
-                  </a>
-                </li>
-              ))
-            }
+            {links.map((link) => (
+              <li class="font-orbitron relative flex text-2xl tracking-wider text-gray-100 after:h-0.5 after:w-0 after:bg-white after:duration-200 hover:after:w-full">
+                <a href={link.href} class="flex w-full justify-end p-2">
+                  {link.label}
+                </a>
+              </li>
+            ))}
           </ul>
           <div class="relative">
-            <div class="absolute top-0 right-0 bottom-0 w-[4px] bg-blue-600">
-            </div>
+            <div class="absolute top-0 right-0 bottom-0 w-[4px] bg-blue-600"></div>
             <ul class="relative flex flex-col gap-8 p-4">
-              {
-                socialLinks.map((socialLink) => (
-                  <li class="flex">
-                    <a
-                      href={socialLink.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="flex flex-1 justify-end"
-                    >
-                      <Icon
-                        name={socialLink.icon}
-                        class="h-6 w-6 text-gray-200"
-                      />
-                    </a>
-                  </li>
-                ))
-              }
+              {socialLinks.map((socialLink) => (
+                <li class="flex">
+                  <a
+                    href={socialLink.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex flex-1 justify-end"
+                  >
+                    <Icon
+                      name={socialLink.icon}
+                      class="h-6 w-6 text-gray-200"
+                    />
+                  </a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
@@ -105,32 +97,28 @@ export interface Props {
           clipPath:
             "polygon(20px 0, 22px 0, 22px 20%, 60px calc(20% + 38px), 60px calc(20% + 50px), 20px calc(20% + 12px))",
         }}
-      >
-      </div>
+      ></div>
       <div
         class="fixed top-0 h-[30%] w-[60px] bg-blue-600"
         style={{
           clipPath:
             "polygon(20px calc(20% + 22px), 60px calc(20% + 62px), 60px calc(20% + 74px), 20px calc(20% + 36px))",
         }}
-      >
-      </div>
+      ></div>
       <div
         class="fixed top-0 h-[30%] w-[60px] bg-blue-600"
         style={{
           clipPath:
             "polygon(20px calc(20% + 46px), 60px calc(20% + 86px), 60px calc(20% + 98px), 20px calc(20% + 60px))",
         }}
-      >
-      </div>
+      ></div>
       <div
         class="fixed top-0 h-[30%] w-[60px] bg-blue-600"
         style={{
           clipPath:
             "polygon(58px calc(20% + 86px), 60px calc(20% + 86px), 60px calc(20% + 160px), 58px calc(20% + 160px))",
         }}
-      >
-      </div>
+      ></div>
     </div>
   </div>
 </div>

@@ -165,39 +165,37 @@ const allowed = isDev || (Boolean(ip) && inCidrAny(ip, TUAT_CIDR));
   <main class="relative grid gap-8 p-8">
     <h1 class="font-orbitron text-4xl font-bold">Join</h1>
 
-    {
-      allowed ? (
-        <section class="grid gap-4">
-          <p>
-            学内ネットワークからのアクセスのため、招待リンクを表示しています。
-          </p>
-          <a
-            class="btn btn-primary w-fit"
-            href={`https://discord.gg/${DISCORD_INVITE}`}
-            rel="noopener noreferrer"
-          >
-            Discord に参加
+    {allowed ? (
+      <section class="grid gap-4">
+        <p>
+          学内ネットワークからのアクセスのため、招待リンクを表示しています。
+        </p>
+        <a
+          class="btn btn-primary w-fit"
+          href={`https://discord.gg/${DISCORD_INVITE}`}
+          rel="noopener noreferrer"
+        >
+          Discord に参加
+        </a>
+        <p class="text-sm opacity-70">
+          学外からアクセスしている場合は
+          <a href="/join/manual" class="link link-secondary">
+            /join/manual
           </a>
-          <p class="text-sm opacity-70">
-            学外からアクセスしている場合は
-            <a href="/join/manual" class="link link-secondary">
-              /join/manual
-            </a>
-            をご覧ください。
-          </p>
-        </section>
-      ) : (
-        <section class="grid gap-4">
-          <p>
-            学外ネットワークからのアクセスのため、招待リンクを表示できません。
-          </p>
-          <p>東京農工大学の学内ネットワークからアクセスしてください。</p>
-          <a class="btn btn-primary w-fit" href="/join/manual">
-            /join/manual を見る
-          </a>
-        </section>
-      )
-    }
+          をご覧ください。
+        </p>
+      </section>
+    ) : (
+      <section class="grid gap-4">
+        <p>
+          学外ネットワークからのアクセスのため、招待リンクを表示できません。
+        </p>
+        <p>東京農工大学の学内ネットワークからアクセスしてください。</p>
+        <a class="btn btn-primary w-fit" href="/join/manual">
+          /join/manual を見る
+        </a>
+      </section>
+    )}
   </main>
 </GlobalLayout>
 ```
