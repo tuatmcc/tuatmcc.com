@@ -33,6 +33,9 @@ jobs:
       - name: Setup | Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Run | Test
+        run: bun run test
+
       - name: Setup | Post comment
         if: github.event_name == 'pull_request'
         run: |

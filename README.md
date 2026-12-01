@@ -57,3 +57,9 @@ bun format
 ```sh
 bun typecheck
 ```
+
+- Run tests
+
+```sh
+bun run test
+```
