@@ -39,11 +39,12 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "oxlint": "^1.96.0",
     "@iconify-json/fa": "^1.2.2",
     "@iconify-json/ri": "^1.2.10",
     "@resvg/resvg-wasm": "^2.6.2",
     "@tailwindcss/typography": "^0.5.20",
+    "@types/bun": "^1.4.5",
+    "oxlint": "^1.96.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "react-svg": "^17.2.5",
     "remark-math": "^6.0.0",
