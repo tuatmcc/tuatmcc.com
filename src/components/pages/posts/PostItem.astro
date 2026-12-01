@@ -29,52 +29,42 @@ const authors: string[] = post.data.author
         "group-hover:[clip-path:polygon(0_0,0_calc(100%-20px),200px_calc(100%-20px),220px_100%,calc(100%-39.4px)_100%,100%_calc(100%-39.4px),100%_0)]",
       ]}
     >
-      <h2
-        class="text-base-content line-clamp-2 text-base leading-6 font-semibold"
-      >
+      <h2 class="text-base-content line-clamp-2 text-base leading-6 font-semibold">
         {post.data.title}
       </h2>
 
       <div class="text-base-content flex items-center gap-3 text-xs">
         <time datetime={post.data.date.toISOString()} class="whitespace-nowrap">
-          {
-            post.data.date.toLocaleDateString("ja-JP", {
-              year: "numeric",
-              month: "2-digit",
-              day: "2-digit",
-            })
-          }
+          {post.data.date.toLocaleDateString("ja-JP", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+          })}
         </time>
-        {
-          authors.length > 0 && (
-            <span class="whitespace-nowrap">
-              {authors.map((author, index) => (
-                <span>
-                  @{author}
-                  {index < authors.length - 1 ? ", " : ""}
-                </span>
-              ))}
-            </span>
-          )
-        }
+        {authors.length > 0 && (
+          <span class="whitespace-nowrap">
+            {authors.map((author, index) => (
+              <span>
+                @{author}
+                {index < authors.length - 1 ? ", " : ""}
+              </span>
+            ))}
+          </span>
+        )}
       </div>
 
-      {
-        post.data.tags && post.data.tags.length > 0 && (
-          <div class="flex flex-wrap gap-1">
-            {post.data.tags.slice(0, 3).map((tag) => (
-              <Tag>{tag}</Tag>
-            ))}
-            {post.data.tags.length > 3 && (
-              <Tag variant="outline">+{post.data.tags.length - 3}</Tag>
-            )}
-          </div>
-        )
-      }
+      {post.data.tags && post.data.tags.length > 0 && (
+        <div class="flex flex-wrap gap-1">
+          {post.data.tags.slice(0, 3).map((tag) => (
+            <Tag>{tag}</Tag>
+          ))}
+          {post.data.tags.length > 3 && (
+            <Tag variant="outline">+{post.data.tags.length - 3}</Tag>
+          )}
+        </div>
+      )}
     </div>
-    <div
-      class="font-orbitron text-base-100 absolute bottom-0.5 left-4 flex w-0 items-baseline gap-2 text-xs tracking-wider duration-400 group-hover:w-48"
-    >
+    <div class="font-orbitron text-base-100 absolute bottom-0.5 left-4 flex w-0 items-baseline gap-2 text-xs tracking-wider duration-400 group-hover:w-48">
       Details
       <hr class="border-base-100 flex-1 border-b" />
     </div>

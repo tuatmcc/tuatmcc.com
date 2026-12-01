@@ -28,9 +28,7 @@ const authors: string[] = workshop.data.author
         "group-hover:[clip-path:polygon(0_0,0_calc(100%-20px),200px_calc(100%-20px),220px_100%,calc(100%-39.4px)_100%,100%_calc(100%-39.4px),100%_0)]",
       ]}
     >
-      <h2
-        class="text-base-content line-clamp-2 text-base leading-6 font-semibold"
-      >
+      <h2 class="text-base-content line-clamp-2 text-base leading-6 font-semibold">
         {workshop.data.title}
       </h2>
 
@@ -39,31 +37,25 @@ const authors: string[] = workshop.data.author
           datetime={workshop.data.date.toISOString()}
           class="whitespace-nowrap"
         >
-          {
-            workshop.data.date.toLocaleDateString("ja-JP", {
-              year: "numeric",
-              month: "2-digit",
-              day: "2-digit",
-            })
-          }
+          {workshop.data.date.toLocaleDateString("ja-JP", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+          })}
         </time>
-        {
-          authors.length > 0 && (
-            <span class="whitespace-nowrap">
-              {authors.map((author, index) => (
-                <span>
-                  @{author}
-                  {index < authors.length - 1 ? ", " : ""}
-                </span>
-              ))}
-            </span>
-          )
-        }
+        {authors.length > 0 && (
+          <span class="whitespace-nowrap">
+            {authors.map((author, index) => (
+              <span>
+                @{author}
+                {index < authors.length - 1 ? ", " : ""}
+              </span>
+            ))}
+          </span>
+        )}
       </div>
     </div>
-    <div
-      class="font-orbitron text-base-100 absolute bottom-0.5 left-4 flex w-0 items-baseline gap-2 text-xs tracking-wider duration-400 group-hover:w-48"
-    >
+    <div class="font-orbitron text-base-100 absolute bottom-0.5 left-4 flex w-0 items-baseline gap-2 text-xs tracking-wider duration-400 group-hover:w-48">
       Details
       <hr class="border-base-100 flex-1 border-b" />
     </div>

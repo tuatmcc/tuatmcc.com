@@ -24,33 +24,27 @@ const authors: string[] = data.author
   </a>
   <h1 class="text-base-content text-4xl font-bold">{title}</h1>
   <time class="text-sm text-gray-500" datetime={date.toISOString()}>
-    {
-      date.toLocaleDateString("ja-JP", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      })
-    }
+    {date.toLocaleDateString("ja-JP", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    })}
   </time>
-  {
-    authors.length > 0 && (
-      <div class="text-sm text-gray-500">
-        {authors.map((author, index) => (
-          <a href={`https://github.com/${author}`} class="hover:underline">
-            @{author}
-            {index < authors.length - 1 ? ", " : ""}
-          </a>
-        ))}
-      </div>
-    )
-  }
-  <div class="not-prose flex flex-wrap gap-1">
-    {
-      tags?.map((tag) => (
-        <a href={`/posts/tags/${tag}`}>
-          <Tag>{tag}</Tag>
+  {authors.length > 0 && (
+    <div class="text-sm text-gray-500">
+      {authors.map((author, index) => (
+        <a href={`https://github.com/${author}`} class="hover:underline">
+          @{author}
+          {index < authors.length - 1 ? ", " : ""}
         </a>
-      ))
-    }
+      ))}
+    </div>
+  )}
+  <div class="not-prose flex flex-wrap gap-1">
+    {tags?.map((tag) => (
+      <a href={`/posts/tags/${tag}`}>
+        <Tag>{tag}</Tag>
+      </a>
+    ))}
   </div>
 </div>

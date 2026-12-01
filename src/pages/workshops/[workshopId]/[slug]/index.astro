@@ -60,36 +60,32 @@ const totalPages = pages.length;
 
         <div class="border-base-300 mt-12 mb-8 border-t pt-8">
           <div class="flex items-center justify-between">
-            {
-              currentPageIndex > 0 ? (
-                <a
-                  href={`/workshops/${pages[currentPageIndex - 1]?.id}`}
-                  class="btn btn-outline btn-primary"
-                >
-                  <Icon name="ri:arrow-left-line" class="h-4 w-4" />
-                  前のページ
-                </a>
-              ) : (
-                <div />
-              )
-            }
+            {currentPageIndex > 0 ? (
+              <a
+                href={`/workshops/${pages[currentPageIndex - 1]?.id}`}
+                class="btn btn-outline btn-primary"
+              >
+                <Icon name="ri:arrow-left-line" class="h-4 w-4" />
+                前のページ
+              </a>
+            ) : (
+              <div />
+            )}
 
-            {
-              currentPageIndex < totalPages - 1 ? (
-                <a
-                  href={`/workshops/${pages[currentPageIndex + 1]?.id}`}
-                  class="btn btn-primary"
-                >
-                  次のページ
-                  <Icon name="ri:arrow-right-line" class="h-4 w-4" />
-                </a>
-              ) : (
-                <a href="/workshops" class="btn btn-success">
-                  <Icon name="ri:check-line" class="h-4 w-4" />
-                  完了
-                </a>
-              )
-            }
+            {currentPageIndex < totalPages - 1 ? (
+              <a
+                href={`/workshops/${pages[currentPageIndex + 1]?.id}`}
+                class="btn btn-primary"
+              >
+                次のページ
+                <Icon name="ri:arrow-right-line" class="h-4 w-4" />
+              </a>
+            ) : (
+              <a href="/workshops" class="btn btn-success">
+                <Icon name="ri:check-line" class="h-4 w-4" />
+                完了
+              </a>
+            )}
           </div>
         </div>
       </main>

@@ -23,43 +23,39 @@ const { page } = Astro.props;
         "bg-base-100 absolute right-0 left-1 h-full",
         "[clip-path:polygon(10px_0,0_50%,10px_100%,calc(100%-10px)_100%,100%_0)]",
       ]}
-    >
-    </div>
+    ></div>
     <div
       class:list={[
         "bg-primary absolute right-0 left-2 h-full",
         "[clip-path:polygon(10px_0,0_50%,10px_100%,calc(100%-10px)_100%,100%_0)]",
       ]}
-    >
-    </div>
+    ></div>
 
-    {
-      new Array(page.lastPage).fill(0).map((_, index) => {
-        const pageNumber = index + 1;
-        return (
-          <a
-            href={index > 0 ? `/posts/${index + 1}` : "/posts"}
+    {new Array(page.lastPage).fill(0).map((_, index) => {
+      const pageNumber = index + 1;
+      return (
+        <a
+          href={index > 0 ? `/posts/${index + 1}` : "/posts"}
+          class:list={[
+            "btn btn-primary font-orbitron relative -mx-1 w-12 lg:w-16 lg:text-lg",
+            "[clip-path:polygon(10px_0,0_100%,calc(100%-10px)_100%,100%_0)]",
+            pageNumber === page.currentPage && "btn-active",
+          ]}
+        >
+          <div
             class:list={[
-              "btn btn-primary font-orbitron relative -mx-1 w-12 lg:w-16 lg:text-lg",
-              "[clip-path:polygon(10px_0,0_100%,calc(100%-10px)_100%,100%_0)]",
-              pageNumber === page.currentPage && "btn-active",
+              "gird absolute top-[1px] right-[1.4px] bottom-[1px] left-[1.4px] place-content-center",
+              "[clip-path:polygon(9px_0,0_100%,calc(100%-9px)_100%,100%_0)]",
+              pageNumber === page.currentPage
+                ? "bg-base-100 text-primary"
+                : "text-base-100",
             ]}
           >
-            <div
-              class:list={[
-                "gird absolute top-[1px] right-[1.4px] bottom-[1px] left-[1.4px] place-content-center",
-                "[clip-path:polygon(9px_0,0_100%,calc(100%-9px)_100%,100%_0)]",
-                pageNumber === page.currentPage
-                  ? "bg-base-100 text-primary"
-                  : "text-base-100",
-              ]}
-            >
-              {pageNumber}
-            </div>
-          </a>
-        );
-      })
-    }
+            {pageNumber}
+          </div>
+        </a>
+      );
+    })}
 
     <a
       href={page.url.next}
@@ -74,15 +70,13 @@ const { page } = Astro.props;
           "bg-base-100 absolute right-1 left-0 h-full",
           "[clip-path:polygon(10px_0,0_100%,calc(100%-10px)_100%,100%_50%,calc(100%-10px)_0)]",
         ]}
-      >
-      </div>
+      ></div>
       <div
         class:list={[
           "bg-primary absolute right-2 left-0 h-full",
           "[clip-path:polygon(10px_0,0_100%,calc(100%-10px)_100%,100%_50%,calc(100%-10px)_0)]",
         ]}
-      >
-      </div>
+      ></div>
     </a>
   </a>
 </div>

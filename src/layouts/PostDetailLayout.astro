@@ -33,9 +33,7 @@ const authors: string[] = post.data.author
 
   <Navbar />
   <div class="mx-auto flex max-w-5xl gap-8">
-    <article
-      class="mx-auto flex w-3xl max-w-dvw flex-1 flex-col gap-12 px-4 py-8"
-    >
+    <article class="mx-auto flex w-3xl max-w-dvw flex-1 flex-col gap-12 px-4 py-8">
       <PostDetailHeader data={post.data} />
       <div
         class:list={[
@@ -50,18 +48,16 @@ const authors: string[] = post.data.author
       </div>
       <div class="flex flex-col gap-4 py-8 pb-24">
         <div class="flex flex-wrap gap-2">
-          {
-            authors.map((author) => (
-              <a
-                href={`https://github.com/${author}`}
-                aria-label="author's github profile"
-                class="hover:bg-base-200 flex cursor-pointer items-center gap-1 rounded-sm border p-2 text-xs duration-200"
-              >
-                <Icon name="ri:github-fill" class="h-4 w-4" />
-                <span>{author}</span>
-              </a>
-            ))
-          }
+          {authors.map((author) => (
+            <a
+              href={`https://github.com/${author}`}
+              aria-label="author's github profile"
+              class="hover:bg-base-200 flex cursor-pointer items-center gap-1 rounded-sm border p-2 text-xs duration-200"
+            >
+              <Icon name="ri:github-fill" class="h-4 w-4" />
+              <span>{author}</span>
+            </a>
+          ))}
         </div>
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-4">
@@ -95,25 +91,21 @@ const authors: string[] = post.data.author
       </div>
     </article>
 
-    <div
-      class="top-navbar-with-margin border-primary sticky hidden max-h-120 flex-col gap-4 border-l lg:flex"
-    >
+    <div class="top-navbar-with-margin border-primary sticky hidden max-h-120 flex-col gap-4 border-l lg:flex">
       <h1 class="border-primary border-b px-2 py-1 text-lg font-bold">目次</h1>
       <div class="flex flex-col gap-2 overflow-y-auto pl-4">
-        {
-          headings.map(({ depth, text, slug }) => (
-            <a
-              href={`#${slug}`}
-              class:list={[
-                "text-sm hover:underline",
-                depth === 3 ? "ml-4" : "",
-                depth > 3 ? "hidden" : "flex",
-              ]}
-            >
-              {text}
-            </a>
-          ))
-        }
+        {headings.map(({ depth, text, slug }) => (
+          <a
+            href={`#${slug}`}
+            class:list={[
+              "text-sm hover:underline",
+              depth === 3 ? "ml-4" : "",
+              depth > 3 ? "hidden" : "flex",
+            ]}
+          >
+            {text}
+          </a>
+        ))}
       </div>
     </div>
   </div>

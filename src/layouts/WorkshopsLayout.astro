@@ -16,12 +16,8 @@ const { page } = Astro.props;
 
 <GlobalLayout title="MCC - マイクロコンピュータークラブ | Posts">
   <Navbar />
-  <main
-    class="relative mx-auto grid max-w-250 grid-cols-[1fr_3fr] grid-rows-[auto_1fr] gap-x-16 gap-y-8 px-4 py-8 2xl:max-w-300"
-  >
-    <div
-      class="lg:top-navbar-with-margin sticky col-start-1 col-end-3 row-start-1 flex h-fit flex-col gap-8 lg:col-end-2"
-    >
+  <main class="relative mx-auto grid max-w-250 grid-cols-[1fr_3fr] grid-rows-[auto_1fr] gap-x-16 gap-y-8 px-4 py-8 2xl:max-w-300">
+    <div class="lg:top-navbar-with-margin sticky col-start-1 col-end-3 row-start-1 flex h-fit flex-col gap-8 lg:col-end-2">
       <div class="row-start-1 h-fit">
         <div class="flex items-center justify-between">
           <h1 class="font-orbitron text-4xl font-medium">Workshops</h1>
@@ -50,10 +46,10 @@ const { page } = Astro.props;
       <div class="hidden self-start lg:flex"></div>
     </div>
 
-    <div
-      class="col-start-1 col-end-3 mx-auto grid w-full max-w-200 grid-cols-1 gap-8 md:grid-cols-2 lg:col-start-2"
-    >
-      {page.data.map((workshop) => <WorkshopItem workshop={workshop} />)}
+    <div class="col-start-1 col-end-3 mx-auto grid w-full max-w-200 grid-cols-1 gap-8 md:grid-cols-2 lg:col-start-2">
+      {page.data.map((workshop) => (
+        <WorkshopItem workshop={workshop} />
+      ))}
     </div>
 
     <div class="col-start-1 col-end-3 my-12 lg:col-start-2">
