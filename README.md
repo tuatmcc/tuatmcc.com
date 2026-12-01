@@ -17,11 +17,19 @@ MCC のホームページ.
 
 ## Setup
 
-Clone repo and install bun with `mise`.
+Clone repo and install bun. The version is pinned in `.tool-versions`.
+
+With `mise`:
 
 ```sh
 mise trust
 mise install
+```
+
+With Nix:
+
+```sh
+direnv allow # or: nix develop
 ```
 
 ## Development
