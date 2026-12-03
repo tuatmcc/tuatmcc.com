@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 5
     env:
       CF_SEND_TELEMETRY: "false"
+      COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     outputs:
       version_id: ${{ steps.upload.outputs.version_id }}
       preview_url: ${{ steps.upload.outputs.preview_url }}
@@ -51,7 +52,7 @@ jobs:
 
           |  Name | Link |
           |---------------------------------|------------------------|
-          |<span aria-hidden="true">🔨</span> Latest commit | ${{ github.sha }} |
+          |<span aria-hidden="true">🔨</span> Latest commit | $COMMIT_SHA |
           |<span aria-hidden="true">🔍</span> Latest deploy log | ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} |
           ---
           EOF
@@ -61,7 +62,7 @@ jobs:
       - name: Setup | Get version
         id: get-version
         run: |
-          version="$(git rev-parse --short "${{ github.sha }}")"
+          version="$(git rev-parse --short "$COMMIT_SHA")"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
       - name: Cache content repo
@@ -86,20 +87,30 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           VERSION_TAG: ${{ steps.get-version.outputs.version }}
           VERSION_MESSAGE: "${{ github.event_name == 'pull_request' && format('Preview deployment for PR #{0}', github.event.pull_request.number) || 'Release deployment' }}"
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/cf-version-output.json
         run: |
           set -euo pipefail
+
+          rm -f "$WRANGLER_OUTPUT_FILE_PATH"
 
           ./node_modules/.bin/cf workers versions create \
             --prebuilt \
             --mode production \
             --tag "$VERSION_TAG" \
-            --message "$VERSION_MESSAGE" > version.json
+            --message "$VERSION_MESSAGE"
 
           {
-            jq -r '"version_id=\(.version_id)"' version.json
-            jq -r '"preview_url=\(.preview_url // "")"' version.json
-            jq -r '"worker_name=\(.worker_name // "tuatmcc-com")"' version.json
+            jq -r '"version_id=\(.version_id)"' "$WRANGLER_OUTPUT_FILE_PATH"
+            jq -r '"preview_url=\(.preview_url // "")"' "$WRANGLER_OUTPUT_FILE_PATH"
+            jq -r '"worker_name=\(.worker_name // "tuatmcc-com")"' "$WRANGLER_OUTPUT_FILE_PATH"
           } >> "$GITHUB_OUTPUT"
+
+          preview_url="$(jq -r '.preview_url // ""' "$WRANGLER_OUTPUT_FILE_PATH")"
+          if [ -n "$preview_url" ]; then
+            printf 'preview_link=[%s](%s)\n' "$preview_url" "$preview_url" >> "$GITHUB_OUTPUT"
+          else
+            echo "preview_link=Not available" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Finish | Post comment
         if: github.event_name == 'pull_request'
@@ -109,9 +120,9 @@ jobs:
 
           |  Name | Link |
           |---------------------------------|------------------------|
-          |<span aria-hidden="true">🔨</span> Latest commit | ${{ github.sha }} |
+          |<span aria-hidden="true">🔨</span> Latest commit | $COMMIT_SHA |
           |<span aria-hidden="true">🔍</span> Latest deploy log | ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }} |
-          |<span aria-hidden="true">🌐</span> Preview link | [${{ steps.upload.outputs.preview_url }}](${{ steps.upload.outputs.preview_url }}) |
+          |<span aria-hidden="true">🌐</span> Preview link | ${{ steps.upload.outputs.preview_link }} |
           ---
           EOF
         env:

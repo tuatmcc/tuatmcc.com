@@ -4,6 +4,7 @@ export default defineConfig({
   worker: {
     name: "tuatmcc-com",
     compatibilityDate: "2025-07-31",
+    previewUrls: true,
     observability: {
       enabled: true,
     },
