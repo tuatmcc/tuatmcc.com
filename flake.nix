@@ -24,12 +24,12 @@
             packages = with pkgs; [
               bun
               git
-              nodejs_24
+              nodejs-slim_24
             ];
 
             shellHook = ''
               # Keep setup-node's Node.js version in sync with the devShell.
-              echo "${pkgs.nodejs_24.version}" > .node-version
+              echo "${pkgs.nodejs-slim_24.version}" > .node-version
             '';
           };
         };
