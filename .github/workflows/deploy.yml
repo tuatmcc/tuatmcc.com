@@ -46,7 +46,7 @@ jobs:
       - name: Setup | Post comment
         if: github.event_name == 'pull_request'
         run: |
-          gh pr comment ${{ github.event.pull_request.number }} --edit-last --create-if-none --body-file - <<EOF
+          gh pr comment "${{ github.event.pull_request.number }}" --edit-last --create-if-none --body-file - <<EOF
           ### <span aria-hidden="true">🚧</span> Deploy Preview building...
 
           |  Name | Link |
@@ -61,8 +61,8 @@ jobs:
       - name: Setup | Get version
         id: get-version
         run: |
-          version="$(git rev-parse --short ${{ github.sha }})"
-          echo "version=${version}" >> $GITHUB_OUTPUT
+          version="$(git rev-parse --short "${{ github.sha }}")"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
 
       - name: Cache content repo
         uses: actions/cache@v6.1.0
@@ -85,7 +85,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           VERSION_TAG: ${{ steps.get-version.outputs.version }}
-          VERSION_MESSAGE: ${{ github.event_name == 'pull_request' && format('Preview deployment for PR #{0}', github.event.pull_request.number) || 'Release deployment' }}
+          VERSION_MESSAGE: "${{ github.event_name == 'pull_request' && format('Preview deployment for PR #{0}', github.event.pull_request.number) || 'Release deployment' }}"
         run: |
           set -euo pipefail
 
@@ -95,14 +95,16 @@ jobs:
             --tag "$VERSION_TAG" \
             --message "$VERSION_MESSAGE" > version.json
 
-          jq -r '"version_id=\(.version_id)"' version.json >> "$GITHUB_OUTPUT"
-          jq -r '"preview_url=\(.preview_url // "")"' version.json >> "$GITHUB_OUTPUT"
-          jq -r '"worker_name=\(.worker_name // "tuatmcc-com")"' version.json >> "$GITHUB_OUTPUT"
+          {
+            jq -r '"version_id=\(.version_id)"' version.json
+            jq -r '"preview_url=\(.preview_url // "")"' version.json
+            jq -r '"worker_name=\(.worker_name // "tuatmcc-com")"' version.json
+          } >> "$GITHUB_OUTPUT"
 
       - name: Finish | Post comment
         if: github.event_name == 'pull_request'
         run: |
-          gh pr comment ${{ github.event.pull_request.number }} --edit-last --create-if-none --body-file - <<EOF
+          gh pr comment "${{ github.event.pull_request.number }}" --edit-last --create-if-none --body-file - <<EOF
           ### <span aria-hidden="true">✅</span> Deploy Preview ready!
 
           |  Name | Link |
