@@ -26,6 +26,11 @@
               git
               nodejs_24
             ];
+
+            shellHook = ''
+              # Keep setup-node's Node.js version in sync with the devShell.
+              echo "${pkgs.nodejs_24.version}" > .node-version
+            '';
           };
         };
     };
