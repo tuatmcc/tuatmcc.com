@@ -24,6 +24,7 @@
             packages = with pkgs; [
               bun
               git
+              nodejs_24
             ];
           };
         };

@@ -1,0 +1,18 @@
+import { bindings, defineConfig } from "cf/config";
+
+export default defineConfig({
+  worker: {
+    name: "tuatmcc-com",
+    compatibilityDate: "2025-07-31",
+    observability: {
+      enabled: true,
+    },
+    env: {
+      DISCORD_INVITE: bindings.secret(),
+      TUAT_CIDR: bindings.secret(),
+      SESSION: bindings.kv({
+        id: "7fca19d7d38a42a291566f79b76b68ad",
+      }),
+    },
+  },
+});

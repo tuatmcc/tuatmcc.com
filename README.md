@@ -17,7 +17,7 @@ MCC のホームページ.
 
 ## Setup
 
-Clone repo and install bun. The version is pinned in `.tool-versions`.
+Clone repo and install bun and Node.js. The versions are pinned in `.tool-versions`.
 
 With `mise`:
 
