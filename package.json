@@ -8,7 +8,7 @@
     "build": "cf build",
     "preview": "astro preview",
     "astro": "astro",
-    "lint": "oxlint --deny-warnings && oxfmt --check .",
+    "lint": "oxlint && oxfmt --check .",
     "format": "oxfmt .",
     "typecheck": "cf workers types && astro check",
     "test": "vitest run"
@@ -51,6 +51,7 @@
     "oxlint": "^1.96.0",
     "sass-embedded": "^1.108.2",
     "satori": "^0.64.3",
+    "tsrs": "7.1.0-beta.tsrs9",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

@@ -3,35 +3,50 @@ import { defineMdastPlugin, type MdastNode } from "satteri";
 type Heading = Extract<MdastNode, { type: "heading" }>;
 type HeadingDepth = Heading["depth"];
 
+type DeepReadonly<T> = T extends (infer Item)[]
+  ? readonly DeepReadonly<Item>[]
+  : T extends object
+    ? { readonly [Key in keyof T]: DeepReadonly<T[Key]> }
+    : T;
+
 const maxDepth = 6;
 
-const collectHeadings = (node: MdastNode, headings: Heading[]) => {
-  if (node.type === "heading") {
+const isHeadingDepth = (depth: number): depth is HeadingDepth =>
+  Number.isInteger(depth) && depth >= 1 && depth <= maxDepth;
+
+const isHeading = (node: DeepReadonly<MdastNode>): node is Heading =>
+  node.type === "heading";
+
+const collectHeadings = (node: DeepReadonly<MdastNode>): Heading[] => {
+  const headings: Heading[] = [];
+  if (isHeading(node)) {
     headings.push(node);
   }
 
-  if ("children" in node && Array.isArray(node.children)) {
+  if ("children" in node && node.children !== undefined) {
     for (const child of node.children) {
-      collectHeadings(child, headings);
+      headings.push(...collectHeadings(child));
     }
   }
+  return headings;
 };
 
-const shiftDepth = (depth: HeadingDepth): HeadingDepth =>
-  depth < maxDepth ? ((depth + 1) as HeadingDepth) : depth;
+const shiftDepth = (depth: HeadingDepth): HeadingDepth => {
+  const next = depth + 1;
+  return isHeadingDepth(next) ? next : depth;
+};
 
 export const normalizeHeadings = defineMdastPlugin({
   name: "normalize-headings",
   before(root, context) {
-    const headings: Heading[] = [];
-    collectHeadings(root, headings);
+    const headings = collectHeadings(root);
 
     const title = headings.find((heading) => heading.depth === 1);
     const titleCount = headings.filter((heading) => heading.depth === 1).length;
 
-    if (!title) {
+    if (title === undefined) {
       const [first] = headings;
-      if (first) context.setField(first, "depth", 1);
+      if (first !== undefined) context.setField(first, "depth", 1);
       return;
     }
 

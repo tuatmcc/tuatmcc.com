@@ -4,13 +4,21 @@ import path from "node:path";
 import { glob } from "astro/loaders";
 
 /** Returns a loader even when syncing fails; content may then be missing. */
-export function syncedContentGlob(pattern: string | string[], base: string) {
+export function syncedContentGlob(
+  pattern: string | readonly string[],
+  base: string,
+) {
   ensureContentRepo();
-  return glob({ pattern, base });
+  return glob({
+    pattern: typeof pattern === "string" ? pattern : [...pattern],
+    base,
+  });
 }
 
 const REPO_URL = "https://github.com/tuatmcc/hp-md-content.git";
 const CONTENT_DIR = path.resolve(process.cwd(), "content");
+
+const stripGitSuffix = (url: string) => url.replace(/\.git$/u, "");
 
 function ensureContentRepo() {
   try {
@@ -61,7 +69,6 @@ function isCorrectRemote(dir: string, expectedUrl: string): boolean {
     })
       .toString()
       .trim();
-    const stripGitSuffix = (url: string) => url.replace(/\.git$/, "");
     return stripGitSuffix(out) === stripGitSuffix(expectedUrl);
   } catch {
     return false;

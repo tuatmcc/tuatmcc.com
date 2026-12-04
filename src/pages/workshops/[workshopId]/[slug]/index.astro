@@ -15,7 +15,9 @@ export async function getStaticPaths() {
   const workshopPageParams = workshopPages.map((page) => {
     const pages = workshopPages
       .filter((p) => p.id.split("/")[0] === page.id.split("/")[0])
-      .sort((a, b) => (a.data.title ?? "").localeCompare(b.data.title ?? ""));
+      .toSorted((a, b) =>
+        (a.data.title ?? "").localeCompare(b.data.title ?? ""),
+      );
     return {
       params: {
         workshopId: page.id.split("/")[0],
@@ -98,22 +100,22 @@ const totalPages = pages.length;
   tocLinks.forEach((link) => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
-      const targetId = link.getAttribute("href")?.substring(1);
-      if (targetId) {
-        const targetElement = document.getElementById(targetId);
-        if (targetElement) {
-          targetElement.scrollIntoView({
-            behavior: "smooth",
-            block: "start",
-          });
+      const targetId = link.getAttribute("href")?.slice(1);
+      if (targetId === undefined || targetId === "") return;
 
-          const dropdown = link.closest(".dropdown");
-          if (dropdown) {
-            const button = dropdown.querySelector(
-              '[tabindex="0"]',
-            ) as HTMLElement;
-            if (button) button.blur();
-          }
+      const targetElement = document.querySelector<HTMLElement>(
+        `#${CSS.escape(targetId)}`,
+      );
+      if (targetElement) {
+        targetElement.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+
+        const dropdown = link.closest(".dropdown");
+        if (dropdown) {
+          const button = dropdown.querySelector<HTMLElement>('[tabindex="0"]');
+          if (button) button.blur();
         }
       }
     });
