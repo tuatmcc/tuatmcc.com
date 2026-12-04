@@ -12,10 +12,10 @@ type Variant = "primary" | "secondary";
 
 const colorVariants: Record<Variant, { fg: string }> = {
   primary: {
-    fg: "#155dfc", // blue-600
+    fg: "#155dfc",
   },
   secondary: {
-    fg: "#f97316", // orange-600
+    fg: "#f97316",
   },
 };
 
@@ -26,7 +26,7 @@ export const OgImage: FC<Props> = ({ title }) => {
     <div
       style={{
         alignItems: "center",
-        background: "#f3f4f6", // gray-100
+        background: "#f3f4f6",
         display: "flex",
         height: "630px",
         justifyContent: "center",
@@ -36,7 +36,7 @@ export const OgImage: FC<Props> = ({ title }) => {
     >
       <div
         style={{
-          borderBottom: `4px solid ${fg}`, // blue-600
+          borderBottom: `4px solid ${fg}`,
           display: "flex",
           flexDirection: "column",
           height: "440px",

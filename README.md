@@ -1,19 +1,6 @@
 # tuatmcc.com
 
-## 概要
-
 MCC のホームページ.
-
-- [Astro](https://astro.build/)
-- [Bun](https://bun.sh/)
-- [Cloudflare Workers](https://developers.cloudflare.com/workers/).
-
-## ロードマップ
-
-- [x] マークダウン記事 (→ [コンテンツ専用リポジトリ](https://github.com/tuatmcc/hp-md-content))
-- [x] 旧サイトからのリダイレクト
-- [x] 部内講習資料
-- [ ] CMS
 
 ## Setup
 

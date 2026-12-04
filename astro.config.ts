@@ -8,7 +8,6 @@ import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
 import { markdownOptions } from "./src/markdown/config";
 
-// https://astro.build/config
 export default defineConfig({
   site: "https://tuatmcc.com",
   vite: {
@@ -27,9 +26,6 @@ export default defineConfig({
   markdown: {
     processor: satteri(markdownOptions),
   },
-  image: {
-    // layout: "constrained",
-  },
   adapter: cloudflare({
     imageService: "passthrough",
     prerenderEnvironment: "node",
@@ -38,7 +34,7 @@ export default defineConfig({
     {
       provider: fontProviders.google(),
       name: "Orbitron",
-      weights: ["500", "700"], // medium, bold
+      weights: ["500", "700"],
       cssVariable: "--font-family-orbitron",
     },
   ],

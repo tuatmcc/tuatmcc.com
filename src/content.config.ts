@@ -1,8 +1,8 @@
 import { defineCollection, z } from "astro:content";
-import { github } from "./loaders/github";
+import { syncedContentGlob } from "./loaders/github";
 
 const posts = defineCollection({
-  loader: github("**/index.md", "./content/posts"),
+  loader: syncedContentGlob("**/index.md", "./content/posts"),
   schema: z.object({
     title: z.string(),
     date: z.date(),
@@ -14,7 +14,7 @@ const posts = defineCollection({
 });
 
 const workshopCovers = defineCollection({
-  loader: github("*/index.md", "./content/workshops"),
+  loader: syncedContentGlob("*/index.md", "./content/workshops"),
   schema: z.object({
     title: z.string(),
     date: z.date(),
@@ -26,7 +26,7 @@ const workshopCovers = defineCollection({
 });
 
 const workshopPages = defineCollection({
-  loader: github(["*/*.md", "!*/index.md"], "./content/workshops"),
+  loader: syncedContentGlob(["*/*.md", "!*/index.md"], "./content/workshops"),
   schema: z.object({
     title: z.string(),
   }),
