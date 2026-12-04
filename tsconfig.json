@@ -3,7 +3,7 @@
   "include": [".astro/types.d.ts", ".cloudflare/types", "**/*"],
   "exclude": ["dist"],
   "compilerOptions": {
-    "types": ["bun"],
+    "types": ["node"],
     "jsx": "react-jsx",
     "jsxImportSource": "react",
     "paths": {

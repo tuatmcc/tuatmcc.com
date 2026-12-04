@@ -22,9 +22,9 @@
         {
           devShells.default = pkgs.mkShell {
             packages = with pkgs; [
-              bun
               git
               nodejs-slim_24
+              pnpm
             ];
 
             shellHook = ''

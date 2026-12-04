@@ -4,7 +4,7 @@ MCC のホームページ.
 
 ## Setup
 
-Clone repo and install bun and Node.js. The Bun version is pinned in `.tool-versions`, and the Node.js version is written to `.node-version` by the devShell.
+Clone repo and install pnpm and Node.js. The pnpm version is pinned in `.tool-versions`, and the Node.js version is written to `.node-version` by the devShell.
 
 With `mise`:
 
@@ -24,29 +24,29 @@ direnv allow # or: nix develop
 - Launch the development server
 
 ```sh
-bun dev
+pnpm dev
 ```
 
 - Build the project
 
 ```sh
-bun run build
+pnpm run build
 ```
 
 - Run format
 
 ```sh
-bun format
+pnpm format
 ```
 
 - Run type checks
 
 ```sh
-bun typecheck
+pnpm typecheck
 ```
 
 - Run tests
 
 ```sh
-bun run test
+pnpm run test
 ```
