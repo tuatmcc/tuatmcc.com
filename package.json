@@ -2,6 +2,7 @@
   "name": "tuatmcc.com",
   "type": "module",
   "version": "3.0.0",
+  "packageManager": "pnpm@12.9.0",
   "scripts": {
     "dev": "cf dev",
     "build": "cf build",
@@ -10,7 +11,7 @@
     "lint": "oxlint --deny-warnings && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "cf workers types && astro check",
-    "test": "bun test"
+    "test": "vitest run"
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0-beta.6",
@@ -45,12 +46,13 @@
     "@iconify-json/ri": "^1.2.10",
     "@resvg/resvg-wasm": "^2.6.2",
     "@tailwindcss/typography": "^0.5.20",
-    "@types/bun": "^1.4.5",
+    "@types/node": "^24.19.4",
     "cf": "1.0.0-rc.7",
     "oxlint": "^1.96.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "sass-embedded": "^1.108.2",
     "satori": "^0.64.3",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }
