@@ -14,11 +14,11 @@ const authors: string[] = post.data.author
     : [];
 ---
 
-<article class="group h-fit cursor-pointer duration-200">
+<article class="group hover:drop-shadow-bloom h-fit cursor-pointer duration-200">
   <a
     href={`/posts/${post.id}`}
     class:list={[
-      "from-secondary to-primary relative block bg-gradient-to-b p-[2px] pl-2",
+      "bg-primary relative block p-[2px] pl-2 duration-200",
       "[clip-path:polygon(0_0,0_100%,calc(100%-40px)_100%,100%_calc(100%-40px),100%_0)]",
     ]}
   >
@@ -64,9 +64,9 @@ const authors: string[] = post.data.author
         </div>
       )}
     </div>
-    <div class="font-orbitron text-base-100 absolute bottom-0.5 left-4 flex w-0 items-baseline gap-2 text-xs tracking-wider duration-400 group-hover:w-48">
+    <div class="font-orbitron text-primary-content absolute bottom-0.5 left-4 flex w-0 items-baseline gap-2 overflow-hidden text-xs tracking-wider opacity-0 duration-400 group-hover:w-48 group-hover:opacity-100">
       Details
-      <hr class="border-base-100 flex-1 border-b" />
+      <hr class="border-primary-content flex-1 border-b" />
     </div>
   </a>
 </article>

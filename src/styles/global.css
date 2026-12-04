@@ -55,6 +55,11 @@
 }
 
 @layer base {
+  .bg-matrix {
+    background-image: url("../assets/decorations/pattern_matrix.svg");
+    background-repeat: repeat;
+  }
+
   .font-outline {
     -webkit-text-stroke: 1px var(--color-gray-300);
   }
