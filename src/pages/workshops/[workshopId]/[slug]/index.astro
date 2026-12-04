@@ -94,7 +94,6 @@ const totalPages = pages.length;
 </GlobalLayout>
 
 <script>
-  // スムーススクロール
   const tocLinks = document.querySelectorAll('a[href^="#"]');
   tocLinks.forEach((link) => {
     link.addEventListener("click", (e) => {
@@ -108,7 +107,6 @@ const totalPages = pages.length;
             block: "start",
           });
 
-          // モバイルの目次ドロップダウンを閉じる
           const dropdown = link.closest(".dropdown");
           if (dropdown) {
             const button = dropdown.querySelector(
@@ -121,13 +119,11 @@ const totalPages = pages.length;
     });
   });
 
-  // 現在のセクションをハイライト
-  const observer = new IntersectionObserver(
+  const sectionObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           const id = entry.target.id;
-          // すべてのTOCリンクから active クラスを削除
           document.querySelectorAll(".toc-link").forEach((link) => {
             link.classList.remove(
               "bg-primary",
@@ -136,7 +132,6 @@ const totalPages = pages.length;
             );
             link.classList.add("hover:bg-base-200");
           });
-          // 対応するTOCリンクに active クラスを追加
           document
             .querySelectorAll(`a[href="#${id}"].toc-link`)
             .forEach((link) => {
@@ -156,16 +151,14 @@ const totalPages = pages.length;
     },
   );
 
-  // 見出し要素を観察
   document.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((heading) => {
     if (heading.id) {
-      observer.observe(heading);
+      sectionObserver.observe(heading);
     }
   });
 </script>
 
 <style>
-  /* カスタムスタイル */
   .line-clamp-1 {
     display: -webkit-box;
     -webkit-line-clamp: 1;
@@ -180,7 +173,6 @@ const totalPages = pages.length;
     overflow: hidden;
   }
 
-  /* プログレスバーのカスタマイズ */
   .progress::-webkit-progress-bar {
     background-color: rgba(255, 255, 255, 0.2);
   }
@@ -189,7 +181,6 @@ const totalPages = pages.length;
     border-radius: 0.5rem;
   }
 
-  /* スクロールバーのカスタマイズ */
   .drawer-side aside::-webkit-scrollbar {
     width: 6px;
   }

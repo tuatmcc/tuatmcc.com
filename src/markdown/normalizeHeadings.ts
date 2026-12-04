@@ -20,9 +20,6 @@ const collectHeadings = (node: MdastNode, headings: Heading[]) => {
 const shiftDepth = (depth: HeadingDepth): HeadingDepth =>
   depth < maxDepth ? ((depth + 1) as HeadingDepth) : depth;
 
-// Keep at most one top-level heading by shifting the others down a level.
-// Mirrors remark-normalize-headings so pages with several `#` headings keep
-// the same outline they had before the Sätteri migration.
 export const normalizeHeadings = defineMdastPlugin({
   name: "normalize-headings",
   before(root, context) {

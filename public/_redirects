@@ -31,6 +31,5 @@
 /news/2024-07-06-geekhaku/ /posts/2024-07-06-geekhaku/ 301
 /news/2024-09-summer-camp-2024/ /posts/2024-09-28-summer-camp-2024/ 301
 
- # Catch-all fallbacks
  /blog /posts 301
  /news/ /posts/tags/news 301

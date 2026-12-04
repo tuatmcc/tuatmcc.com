@@ -1,5 +1,5 @@
 export function inCidr(ip: string, cidr: string): boolean {
-  if (ip.includes(":")) return false; // IPv6は今回は対象外（必要なら拡張してね）
+  if (ip.includes(":")) return false;
   const [netStr, maskStr] = cidr.split("/");
   const ipNum = ipv4ToInt(ip);
   const netNum = ipv4ToInt(netStr || "");

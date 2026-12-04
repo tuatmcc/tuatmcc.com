@@ -117,7 +117,7 @@ const authors: string[] = post.data.author
 </GlobalLayout>
 
 <script is:inline>
-  // Smooth scroll to anchor links
+  const fixedHeaderOffset = 80;
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener("click", function (e) {
       e.preventDefault();
@@ -125,7 +125,7 @@ const authors: string[] = post.data.author
       const target = document.getElementById(targetId);
       if (target) {
         window.scrollTo({
-          top: target.offsetTop - 80, // Adjust for fixed header height
+          top: target.offsetTop - fixedHeaderOffset,
           behavior: "smooth",
         });
       }
