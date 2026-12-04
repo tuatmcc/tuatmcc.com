@@ -1,8 +1,10 @@
 export function inCidr(ip: string, cidr: string): boolean {
   if (ip.includes(":")) return false;
   const [netStr, maskStr] = cidr.split("/");
+  if (netStr === undefined || maskStr === undefined) return false;
+
   const ipNum = ipv4ToInt(ip);
-  const netNum = ipv4ToInt(netStr || "");
+  const netNum = ipv4ToInt(netStr);
   const maskBits = Number(maskStr);
   if (
     ipNum === null ||
@@ -18,19 +20,16 @@ export function inCidr(ip: string, cidr: string): boolean {
 }
 
 export function inCidrAny(ip: string, cidrList: string): boolean {
-  const cidrs = cidrList.split(/[,\s]+/).filter((c) => c.length > 0);
+  const cidrs = cidrList.split(/[,\s]+/u).filter((c) => c.length > 0);
   if (cidrs.length === 0) return false;
   return cidrs.some((cidr) => inCidr(ip, cidr));
 }
 
 function ipv4ToInt(ip: string): number | null {
-  const m = ip.trim().match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  const m = ip.trim().match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/u);
   if (!m || m.length !== 5) return null;
-  const [a, b, c, d] = m.slice(1).map(Number);
-  if ((!a && a !== 0) || (!b && b !== 0) || (!c && c !== 0) || (!d && d !== 0))
-    return null;
-  if ([a, b, c, d].some((n) => !Number.isInteger(n) || n < 0 || n > 255))
-    return null;
+  const octets = m.slice(1).map(Number);
+  if (octets.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
   // Use multiplication instead of bit shifting to avoid signed integer issues
-  return (a * 256 * 256 * 256 + b * 256 * 256 + c * 256 + d) >>> 0;
+  return octets.reduce((acc, octet) => acc * 256 + octet, 0) >>> 0;
 }

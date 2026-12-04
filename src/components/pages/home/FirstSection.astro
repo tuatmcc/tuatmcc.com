@@ -1,7 +1,6 @@
 ---
 import { Image } from "astro:assets";
 import staticLogo from "@assets/logo.svg";
-import animatedLogo from "/public/images/animated_mcc.webp";
 ---
 
 <section id="first-section" class="relative h-lvh w-full overflow-hidden">
@@ -13,10 +12,10 @@ import animatedLogo from "/public/images/animated_mcc.webp";
             id="animated-logo"
             class="col-start-1 row-end-1 grid h-44 w-44 place-content-center lg:h-50 lg:w-50"
           >
-            <Image
-              priority
+            <img
               alt="logo"
-              src={animatedLogo}
+              src="/images/animated_mcc.webp"
+              fetchpriority="high"
               class="h-59 w-59 object-cover lg:h-67 lg:w-67"
             />
           </div>
@@ -64,12 +63,17 @@ import animatedLogo from "/public/images/animated_mcc.webp";
 
     animate(sequence);
 
+    const secondSection = document.querySelector("#second-section");
+    if (secondSection === null) {
+      throw new Error("#second-section not found");
+    }
+
     scroll(
       animate("#first-section", {
         opacity: [1, 0],
       }),
       {
-        target: document.querySelector("#second-section")!,
+        target: secondSection,
         offset: ["start end", "center end"],
       },
     );

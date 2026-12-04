@@ -119,16 +119,17 @@ const authors: string[] = post.data.author
 <script is:inline>
   const fixedHeaderOffset = 80;
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener("click", function (e) {
+    anchor.addEventListener("click", (e) => {
       e.preventDefault();
-      const targetId = this.getAttribute("href").substring(1);
-      const target = document.getElementById(targetId);
-      if (target) {
-        window.scrollTo({
-          top: target.offsetTop - fixedHeaderOffset,
-          behavior: "smooth",
-        });
-      }
+      const href = anchor.getAttribute("href");
+      if (href === null) return;
+      const targetId = href.slice(1);
+      const target = document.querySelector(`#${CSS.escape(targetId)}`);
+      if (target === null) return;
+      window.scrollTo({
+        top: target.offsetTop - fixedHeaderOffset,
+        behavior: "smooth",
+      });
     });
   });
 </script>

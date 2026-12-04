@@ -6,7 +6,7 @@ export const prerender = true;
 
 export const GET: APIRoute = async ({ params }) => {
   const { slug } = params;
-  if (!slug) return new Response("Not found", { status: 404 });
+  if (slug === undefined) return new Response("Not found", { status: 404 });
 
   const post = await getEntry("posts", slug);
   if (!post) return new Response("Not found", { status: 404 });

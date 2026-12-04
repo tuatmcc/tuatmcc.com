@@ -13,7 +13,7 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
   return tags.flatMap((tag) => {
     const tagPosts = posts
       .filter((post) => post.data.tags?.includes(tag.name))
-      .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+      .toSorted((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
     return paginate(tagPosts, {
       props: { tag: tag.name, tags },

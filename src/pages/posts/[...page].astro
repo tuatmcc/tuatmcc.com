@@ -7,9 +7,9 @@ import { getTags } from "@libs/getTags";
 import type { GetStaticPathsOptions } from "astro";
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
-  const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-  );
+  const posts = (
+    await getCollection("posts", ({ data }) => !data.draft)
+  ).toSorted((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   const tags = getTags(posts);
   return paginate(posts, { pageSize: PAGINATION_PAGE_SIZE, props: { tags } });
 }

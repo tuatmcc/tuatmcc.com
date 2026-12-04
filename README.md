@@ -33,6 +33,12 @@ pnpm dev
 pnpm run build
 ```
 
+- Run lint
+
+```sh
+pnpm lint
+```
+
 - Run format
 
 ```sh
