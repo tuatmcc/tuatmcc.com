@@ -56,9 +56,6 @@ const panels = [
 <style is:global>
   html {
     scroll-behavior: smooth;
-    /* each section settles at the top of the screen; "proximity" leaves free
-       scrolling inside sections taller than the screen and in the footer */
-    scroll-snap-type: y proximity;
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -70,7 +67,6 @@ const panels = [
     position: relative;
     min-height: 100svh;
     display: grid;
-    scroll-snap-align: start;
     padding-block: calc(var(--spacing-navbar) + 2rem) 4rem;
   }
 

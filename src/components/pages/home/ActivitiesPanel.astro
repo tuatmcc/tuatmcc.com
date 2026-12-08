@@ -7,7 +7,7 @@ import SectionHeading from "@components/SectionHeading.astro";
  * 0 = start of April, 5 = start of September, 11.5 = mid-March, 12 = end of March.
  *  - event: a single date or short trip, drawn at `at` (diamond)
  *  - span:  a period that is the activity itself, `from`–`to` (solid bar)
- *  - prep:  preparation leading up to an event, `from`–`to` (striped bar)
+ *  - prep:  preparation leading up to an event, `from`–`to` (filled bar, like span)
  *  - year:  runs all year (thin line)
  */
 type Mark =
@@ -61,7 +61,7 @@ const rows: Row[] = [
     when: "4月〜10月頃",
     description:
       "Unity, Git, Web などの部内講習会。資料は Workshops で公開しています。",
-    marks: [{ kind: "span", from: 0, to: 7 }],
+    marks: [{ kind: "span", from: 0, to: 7, label: "講習会" }],
     href: "/workshops",
   },
   {
@@ -216,7 +216,10 @@ const markStyle = (m: Mark) =>
     letter-spacing: 0.08em;
     white-space: nowrap;
   }
-  .mark-span::before {
+  /* every period (a run of workshops, game making) is the same filled bar,
+     with its label in primary */
+  .mark-span::before,
+  .mark-prep::before {
     /* the bar itself; on a pseudo element so the 45° cut doesn't clip the label */
     content: "";
     position: absolute;
@@ -224,13 +227,9 @@ const markStyle = (m: Mark) =>
     background: var(--color-primary);
     clip-path: polygon(0 0, 100% 0, calc(100% - 0.5rem) 100%, 0 100%);
   }
-  .mark-prep {
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--color-primary) 0 2px,
-      transparent 2px 6px
-    );
-    opacity: 0.8;
+  .mark-span em,
+  .mark-prep em {
+    color: var(--color-primary);
   }
   .mark-event::before {
     /* a diamond on its date: the same 45° as the logo */
