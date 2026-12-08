@@ -183,15 +183,16 @@ const isCurrent = (href: string) =>
     width: 100%;
     left: 0;
   }
-  /* inside the open menu the same lines fold into a 45° cross */
-  .site-menu[open] .is-open .burger i:nth-child(1) {
+  /* once the menu is shown (a frame after it opens) the lines fold into a 45° cross,
+     so the change animates; removing is-shown on close folds them back */
+  .site-menu.is-shown .is-open .burger i:nth-child(1) {
     translate: 0 calc(0.5rem - 1px);
     rotate: 45deg;
   }
-  .site-menu[open] .is-open .burger i:nth-child(2) {
+  .site-menu.is-shown .is-open .burger i:nth-child(2) {
     opacity: 0;
   }
-  .site-menu[open] .is-open .burger i:nth-child(3) {
+  .site-menu.is-shown .is-open .burger i:nth-child(3) {
     translate: 0 calc(-0.5rem + 1px);
     rotate: -45deg;
   }
@@ -347,7 +348,11 @@ const isCurrent = (href: string) =>
     if (menu.open) return;
     document.documentElement.style.overflow = "hidden";
     menu.showModal();
-    requestAnimationFrame(() => menu.classList.add("is-shown"));
+    // let the browser draw the closed state (hamburger, hidden items) first, so
+    // adding is-shown animates the cross and the items instead of jumping to them
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => menu.classList.add("is-shown"));
+    });
     if (motion.matches) return;
     anim?.cancel();
     anim = menu.animate(
