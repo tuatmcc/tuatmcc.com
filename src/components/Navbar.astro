@@ -1,11 +1,76 @@
 ---
 import WordmarkLogo from "../assets/wordmark-logo.svg";
+
+export interface Props {
+  /** float over the page (home) instead of taking up space */
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
+
+const links = [
+  { href: "/posts/tags/news", label: "News" },
+  { href: "/posts/tags/blog", label: "Blog" },
+  { href: "/workshops", label: "Workshops" },
+];
+const path = Astro.url.pathname;
 ---
 
-<nav class="h-navbar sticky top-0 z-10 duration-200">
-  <div class="bg-base-100 border-divider flex h-full border-b px-2">
-    <a href="/" class="flex items-center justify-center">
-      <WordmarkLogo class="text-white" />
+<nav
+  class:list={["h-navbar top-0 z-10 w-full", overlay ? "fixed" : "sticky"]}
+  aria-label="グローバル"
+>
+  <div
+    class:list={[
+      // pr-16 leaves room for the menu button, which is hidden from lg up
+      "flex h-full items-center gap-8 pr-16 pl-4 lg:px-6",
+      overlay
+        ? "nav-overlay border-b border-transparent transition-[background-color,border-color] duration-300"
+        : "bg-base-100/90 border-divider border-b backdrop-blur-sm",
+    ]}
+  >
+    <a href="/" class="flex shrink-0 items-center" aria-label="MCC ホーム">
+      <WordmarkLogo class="h-8 w-auto" />
+    </a>
+    <ul class="font-orbitron ml-auto hidden items-center gap-8 text-sm tracking-[0.12em] lg:flex">
+      {links.map(({ href, label }) => (
+        <li>
+          <a
+            href={href}
+            aria-current={path.startsWith(href) ? "page" : undefined}
+            class="hover:text-primary aria-[current=page]:text-primary relative py-2 transition-colors after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-current after:transition-[width] hover:after:w-full aria-[current=page]:after:w-full"
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a href="/join" class="hud-btn cut hidden h-10 text-sm lg:inline-flex">
+      Join us
     </a>
   </div>
 </nav>
+
+<style>
+  /* the floating bar gets a surface once the page has scrolled under it */
+  .nav-overlay.is-scrolled {
+    background-color: color-mix(
+      in oklab,
+      var(--color-base-100) 88%,
+      transparent
+    );
+    border-bottom-color: var(
+      --color-divider,
+      color-mix(in oklab, var(--color-base-content) 12%, transparent)
+    );
+    backdrop-filter: blur(8px);
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>(".nav-overlay");
+  if (bar) {
+    const sync = () => bar.classList.toggle("is-scrolled", scrollY > 24);
+    addEventListener("scroll", sync, { passive: true });
+    sync();
+  }
+</script>

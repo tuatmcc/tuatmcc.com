@@ -34,8 +34,15 @@ export default defineConfig({
     {
       provider: fontProviders.google(),
       name: "Orbitron",
-      weights: ["500", "700"],
+      weights: ["400", "500", "700"],
       cssVariable: "--font-family-orbitron",
+    },
+    {
+      // Japanese body text; same family as the OG images
+      provider: fontProviders.google(),
+      name: "Zen Kaku Gothic New",
+      weights: ["400", "500", "700"],
+      cssVariable: "--font-family-zen",
     },
   ],
   env: {

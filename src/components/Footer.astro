@@ -2,50 +2,90 @@
 import WordmarkLogo from "@assets/wordmark-logo.svg";
 import { Icon } from "astro-icon/components";
 
-const links = [
+const nav = [
+  { href: "/posts/tags/news", label: "News" },
+  { href: "/posts/tags/blog", label: "Blog" },
+  { href: "/workshops", label: "Workshops" },
+  { href: "/join", label: "Join us" },
+];
+
+const social = [
   {
     href: "https://x.com/tuatmcc",
     icon: "ri:twitter-x-fill",
-    label: "TUATMCC",
+    label: "X @tuatmcc",
   },
   {
     href: "https://x.com/tuatkyopro",
     icon: "ri:twitter-x-fill",
-    label: "競プロ",
+    label: "X @tuatkyopro (競プロ)",
   },
   {
     href: "https://github.com/tuatmcc",
     icon: "ri:github-fill",
-    label: "GitHub",
+    label: "GitHub tuatmcc",
   },
 ];
 ---
 
-<footer
-  class:list={[
-    "footer sm:footer-horizontal z-1 justify-center bg-gray-800 p-12 pt-20 text-gray-50 lg:gap-32 dark:bg-gray-600",
-    "[clip-path:polygon(0_32px,0_100%,100%_100%,100%_32px,calc(70%+32px)_32px,70%_0,30%_0,calc(30%-32px)_32px)]",
-  ]}
->
-  <aside>
-    <WordmarkLogo />
-    <p class="text-gray-300">マイクロコンピュータクラブ</p>
-  </aside>
-  <nav>
-    <h6 class="footer-title font-orbitron">Social</h6>
-    <div class="grid grid-flow-col gap-4">
-      {links.map(({ href, icon, label }) => (
-        <div class="tooltip" data-tip={label}>
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={label}
-          >
-            <Icon name={icon} class="h-6 w-6" />
-          </a>
-        </div>
-      ))}
+<footer class="bg-base-100 relative z-1">
+  {/* the same 1px line with a 45° step used across the site */}
+  <svg
+    class="text-divider block h-4 w-full"
+    viewBox="0 0 1200 16"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <path
+      d="M0 15.5H440L455 0.5H1200"
+      fill="none"
+      stroke="currentColor"
+      vector-effect="non-scaling-stroke"
+    />
+  </svg>
+
+  <div class="mx-auto grid max-w-6xl gap-10 px-6 py-12 md:grid-cols-[1fr_auto_auto] md:gap-16">
+    <div>
+      <WordmarkLogo class="h-9 w-auto" />
+      <p class="text-base-content/70 mt-3 text-sm">
+        東京農工大学 マイクロコンピュータークラブ
+      </p>
     </div>
-  </nav>
+
+    <nav aria-label="サイト">
+      <p class="eyebrow mb-3">Site</p>
+      <ul class="font-orbitron grid gap-2 text-sm tracking-[0.08em]">
+        {nav.map(({ href, label }) => (
+          <li>
+            <a href={href} class="hover:text-primary transition-colors">
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <nav aria-label="SNS">
+      <p class="eyebrow mb-3">Social</p>
+      <ul class="grid gap-2 text-sm">
+        {social.map(({ href, icon, label }) => (
+          <li>
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-primary inline-flex items-center gap-2 transition-colors"
+            >
+              <Icon name={icon} class="h-4 w-4" aria-hidden="true" />
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+
+  <p class="font-orbitron text-base-content/50 border-divider border-t py-4 text-center text-xs tracking-[0.2em]">
+    © Microcomputer Club, TUAT
+  </p>
 </footer>
