@@ -75,11 +75,12 @@ jobs:
             content-
 
       - name: Run | Build
+        if: github.event_name != 'pull_request'
         run: pnpm run build
         env:
           GOOGLE_ANALYTICS_ID: ${{ secrets.GOOGLE_ANALYTICS_ID }}
 
-      - name: Run | Upload version
+      - name: Run | Deploy
         id: upload
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -87,28 +88,53 @@ jobs:
           VERSION_TAG: ${{ steps.get-version.outputs.version }}
           VERSION_MESSAGE: "${{ github.event_name == 'pull_request' && format('Preview deployment for PR #{0}', github.event.pull_request.number) || 'Release deployment' }}"
           WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/cf-version-output.json
+          PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
+          DISCORD_INVITE: ${{ vars.DISCORD_INVITE }}
+          TUAT_CIDR: ${{ vars.TUAT_CIDR }}
+          GOOGLE_ANALYTICS_ID: ${{ secrets.GOOGLE_ANALYTICS_ID }}
         run: |
           set -euo pipefail
 
-          rm -f "$WRANGLER_OUTPUT_FILE_PATH"
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            jq -n \
+              --arg discord "${DISCORD_INVITE#https://discord.gg/}" \
+              --arg cidr "$TUAT_CIDR" \
+              '{DISCORD_INVITE: $discord, TUAT_CIDR: $cidr}' \
+              > "$RUNNER_TEMP/preview-secrets.json"
 
-          ./node_modules/.bin/cf workers versions create \
-            --prebuilt \
-            --mode production \
-            --tag "$VERSION_TAG" \
-            --message "$VERSION_MESSAGE"
+            preview_json="$(./node_modules/.bin/cf previews deploy \
+              --preview-name "$PREVIEW_NAME" \
+              --secrets-file "$RUNNER_TEMP/preview-secrets.json")"
+            printf '%s\n' "$preview_json"
 
-          {
-            jq -r '"version_id=\(.version_id)"' "$WRANGLER_OUTPUT_FILE_PATH"
-            jq -r '"preview_url=\(.preview_url // "")"' "$WRANGLER_OUTPUT_FILE_PATH"
-            jq -r '"worker_name=\(.worker_name // "tuatmcc-com")"' "$WRANGLER_OUTPUT_FILE_PATH"
-          } >> "$GITHUB_OUTPUT"
-
-          preview_url="$(jq -r '.preview_url // ""' "$WRANGLER_OUTPUT_FILE_PATH")"
-          if [ -n "$preview_url" ]; then
-            printf 'preview_link=[%s](%s)\n' "$preview_url" "$preview_url" >> "$GITHUB_OUTPUT"
+            preview_url="$(jq -er '.preview_urls[0]' <<< "$preview_json")"
+            worker_name="$(jq -er '.worker_name // "tuatmcc-com"' <<< "$preview_json")"
+            {
+              echo "preview_url=$preview_url"
+              echo "worker_name=$worker_name"
+              printf 'preview_link=[%s](%s)\n' "$preview_url" "$preview_url"
+            } >> "$GITHUB_OUTPUT"
           else
-            echo "preview_link=Not available" >> "$GITHUB_OUTPUT"
+            rm -f "$WRANGLER_OUTPUT_FILE_PATH"
+
+            ./node_modules/.bin/cf workers versions create \
+              --prebuilt \
+              --mode production \
+              --tag "$VERSION_TAG" \
+              --message "$VERSION_MESSAGE"
+
+            {
+              jq -r '"version_id=\(.version_id)"' "$WRANGLER_OUTPUT_FILE_PATH"
+              jq -r '"preview_url=\(.preview_url // "")"' "$WRANGLER_OUTPUT_FILE_PATH"
+              jq -r '"worker_name=\(.worker_name // "tuatmcc-com")"' "$WRANGLER_OUTPUT_FILE_PATH"
+            } >> "$GITHUB_OUTPUT"
+
+            preview_url="$(jq -r '.preview_url // ""' "$WRANGLER_OUTPUT_FILE_PATH")"
+            if [ -n "$preview_url" ]; then
+              printf 'preview_link=[%s](%s)\n' "$preview_url" "$preview_url" >> "$GITHUB_OUTPUT"
+            else
+              echo "preview_link=Not available" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
       - name: Finish | Post comment
