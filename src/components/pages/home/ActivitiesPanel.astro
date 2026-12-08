@@ -7,7 +7,7 @@ import SectionHeading from "@components/SectionHeading.astro";
  * 0 = start of April, 5 = start of September, 11.5 = mid-March, 12 = end of March.
  *  - event: a single date or short trip, drawn at `at` (diamond)
  *  - span:  a period that is the activity itself, `from`–`to` (solid bar)
- *  - prep:  preparation leading up to an event, `from`–`to` (filled bar, like span)
+ *  - prep:  preparation before the main work, `from`–`to` (paler filled bar)
  *  - year:  runs all year (thin line)
  */
 type Mark =
@@ -34,13 +34,14 @@ const rows: Row[] = [
     title: "新歓LT会",
     when: "4月",
     description:
-      "新入生向けのLT会。部員がつくったものや好きな技術を紹介します。",
+      "新入生向けのLT会（5分ほどの短い発表会）。部員がつくったものや好きな技術を紹介します。",
     marks: [{ kind: "event", at: 0.5, label: "新歓" }],
   },
   {
     title: "合宿",
     when: "9月頭・3月半ば",
-    description: "2泊3日で、ハッカソンや競プロの部内コンテストを行います。",
+    description:
+      "2泊3日で、ハッカソン（チームで短期間に作品をつくるイベント）や競プロの部内コンテストを行います。",
     marks: [
       { kind: "event", at: 5.1, label: "夏合宿" },
       { kind: "event", at: 11.5, label: "春合宿" },
@@ -48,11 +49,11 @@ const rows: Row[] = [
   },
   {
     title: "学祭ゲーム制作",
-    when: "8月〜11月半ば",
+    when: "7月末〜11月半ば",
     description:
-      "Unity などを使ってチームでゲームをつくり、学園祭で展示します。",
+      "Unityなどを使ってチームでゲームをつくり、農工祭で展示します。",
     marks: [
-      { kind: "prep", from: 4, to: 7.5, label: "制作" },
+      { kind: "span", from: 3.8, to: 7.5 },
       { kind: "event", at: 7.5, label: "農工祭" },
     ],
   },
@@ -60,20 +61,21 @@ const rows: Row[] = [
     title: "講習会",
     when: "4月〜10月頃",
     description:
-      "Unity, Git, Web などの部内講習会。資料は Workshops で公開しています。",
-    marks: [{ kind: "span", from: 0, to: 7, label: "講習会" }],
+      "Unity・Git・Webなどの部内講習会。資料はWorkshopsで公開しています。",
+    marks: [{ kind: "span", from: 0, to: 7 }],
     href: "/workshops",
   },
   {
     title: "競プロ・CTF",
     when: "通年",
-    description: "オンラインコンテストや ICPC、CTF に参加しています。",
+    description:
+      "オンラインコンテストやICPC（大学対抗のプログラミングコンテスト）、CTF（セキュリティの知識を競う大会）に参加しています。",
     marks: [ALL_YEAR],
   },
   {
     title: "技術交流LT会",
     when: "通年",
-    description: "他大学と技術交流の LT 会を開いています。",
+    description: "他大学と合同でLT会を開いています。",
     marks: [ALL_YEAR],
   },
 ];
@@ -87,8 +89,12 @@ const markStyle = (m: Mark) =>
 <div class="mx-auto grid h-full w-full max-w-7xl content-center gap-10 px-6 lg:px-10">
   <div class="flex flex-wrap items-end justify-between gap-6">
     <SectionHeading index="02" label="Activities" title="Major Activities" />
-    <p class="text-base-content/80 max-w-md text-sm leading-loose">
-      参加必須の活動はありません。興味のあるものに参加し、やりたい活動があれば自分で立ち上げることもできます。
+    {/* each sentence on its own line, and phrases kept whole if one still wraps */}
+    <p class="text-base-content/80 max-w-xl text-sm leading-loose [word-break:auto-phrase]">
+      <span class="inline-block">参加必須の活動はありません。</span>
+      <span class="inline-block">
+        興味のあるものに参加し、やりたい活動があれば自分で立ち上げることもできます。
+      </span>
     </p>
   </div>
 
@@ -230,6 +236,10 @@ const markStyle = (m: Mark) =>
   .mark-span em,
   .mark-prep em {
     color: var(--color-primary);
+  }
+  /* preparation (requirements before development) is the same bar, paler */
+  .mark-prep::before {
+    opacity: 0.45;
   }
   .mark-event::before {
     /* a diamond on its date: the same 45° as the logo */
