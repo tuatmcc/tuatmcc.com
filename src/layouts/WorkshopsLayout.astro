@@ -1,11 +1,13 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import EntryRow from "@components/EntryRow.astro";
 import Navbar from "@components/Navbar.astro";
-import WorkshopItem from "@components/pages/workshops/WorkshopItem.astro";
-import WorkshopPagination from "@components/pages/workshops/WorkshopPagination.astro";
+import PageBackdrop from "@components/PageBackdrop.astro";
+import Pagination from "@components/Pagination.astro";
+import SectionHeading from "@components/SectionHeading.astro";
 import GlobalLayout from "@layouts/GlobalLayout.astro";
+import { authorsOf } from "@libs/entry";
 import type { Page } from "astro";
-import { Icon } from "astro-icon/components";
 
 export interface Props {
   page: Page<CollectionEntry<"workshopCovers">>;
@@ -14,46 +16,26 @@ export interface Props {
 const { page } = Astro.props;
 ---
 
-<GlobalLayout title="MCC - マイクロコンピュータークラブ | Posts">
+<GlobalLayout title="MCC - マイクロコンピュータークラブ | Workshops">
   <Navbar />
-  <main class="relative mx-auto grid max-w-250 grid-cols-[1fr_3fr] grid-rows-[auto_1fr] gap-x-16 gap-y-8 px-4 py-8 2xl:max-w-300">
-    <div class="lg:top-navbar-with-margin sticky col-start-1 col-end-3 row-start-1 flex h-fit flex-col gap-8 lg:col-end-2">
-      <div class="row-start-1 h-fit">
-        <div class="flex items-center justify-between">
-          <h1 class="font-orbitron text-4xl font-medium">Workshops</h1>
-          <button
-            type="button"
-            class="btn btn-primary btn-outline lg:hidden"
-            onclick="post_search_modal.showModal()"
-          >
-            <Icon name="ri:arrow-left-double-fill" class="h-8 w-8" />
-          </button>
-          <dialog id="post_search_modal" class="modal">
-            <div class="modal-box">
-              <div class="modal-action">
-                <form method="dialog">
-                  <button class="btn">Close</button>
-                </form>
-              </div>
-            </div>
-          </dialog>
-        </div>
-        <p class="mt-2">
-          <div>講習資料一覧</div>
-        </p>
+  <PageBackdrop>
+    <main class="mx-auto max-w-6xl px-6 pt-12 pb-24 lg:px-10 lg:pt-16">
+      <SectionHeading level="h1" label="Workshops" ja="講習会資料" />
+
+      <ol class="rule mt-12 border-t">
+        {page.data.map((workshop) => (
+          <EntryRow
+            href={`/workshops/${workshop.id}/${workshop.data.firstSlug}`}
+            title={workshop.data.title}
+            date={workshop.data.date}
+            authors={authorsOf(workshop.data)}
+          />
+        ))}
+      </ol>
+
+      <div class="mt-12 flex justify-center">
+        <Pagination page={page} base="/workshops" />
       </div>
-
-      <div class="hidden self-start lg:flex"></div>
-    </div>
-
-    <div class="col-start-1 col-end-3 mx-auto grid w-full max-w-200 grid-cols-1 gap-8 md:grid-cols-2 lg:col-start-2">
-      {page.data.map((workshop) => (
-        <WorkshopItem workshop={workshop} />
-      ))}
-    </div>
-
-    <div class="col-start-1 col-end-3 my-12 lg:col-start-2">
-      <WorkshopPagination page={page} />
-    </div>
-  </main>
+    </main>
+  </PageBackdrop>
 </GlobalLayout>

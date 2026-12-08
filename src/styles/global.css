@@ -62,20 +62,13 @@
 }
 
 @layer base {
-  .bg-matrix {
-    background-image: url("../assets/decorations/pattern_matrix.svg");
-    background-repeat: repeat;
-  }
-
-  .font-outline {
-    -webkit-text-stroke: 1px var(--color-gray-300);
-  }
-
   .dark {
     --color-divider: var(--color-gray-600);
+  }
 
-    .font-outline {
-      -webkit-text-stroke: 1px var(--color-gray-700);
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
     }
   }
 
@@ -198,5 +191,55 @@
     width: 1.75rem;
     height: 1px;
     background: currentColor;
+  }
+
+  /* reading pages: a flat page colour, with the text on a lighter .panel */
+  .page-plain {
+    background: var(--color-gray-200);
+  }
+  .dark .page-plain {
+    background: var(--color-gray-950);
+  }
+  .panel {
+    background: var(--color-base-100);
+    border: 1px solid
+      color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  }
+
+  /* hairline used between rows of a list */
+  .rule {
+    border-color: color-mix(
+      in oklab,
+      var(--color-base-content) 16%,
+      transparent
+    );
+  }
+
+  /* headings inside rendered markdown: a hairline with a short primary segment */
+  .article-prose :is(h1, h2, h3, h4) {
+    scroll-margin-top: calc(var(--spacing-navbar) + 1.5rem);
+  }
+  .article-prose :is(h1, h2) {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid
+      color-mix(in oklab, var(--color-base-content) 18%, transparent);
+    background: linear-gradient(var(--color-primary), var(--color-primary)) left
+      bottom / 2.5rem 2px no-repeat border-box;
+  }
+  .article-prose h1 {
+    font-size: 1.6em;
+  }
+  .article-prose h3 {
+    position: relative;
+    padding-left: 0.9em;
+  }
+  .article-prose h3::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 0.4em;
+    height: 0.4em;
+    background: var(--color-primary);
   }
 }

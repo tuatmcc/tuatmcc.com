@@ -1,27 +1,52 @@
 ---
-interface Props {
-  variant?: "default" | "outline";
+/**
+ * Small label with one corner cut at 45°. With `href` it is a link;
+ * `active` fills it with the primary colour (the tag being shown).
+ */
+export interface Props {
+  href?: string | undefined;
+  active?: boolean;
 }
 
-const { variant = "default" } = Astro.props;
+const { href, active = false } = Astro.props;
+const El = href ? "a" : "span";
 ---
 
-<div class="flex">
-  <div
-    class:list={[
-      "bg-primary relative isolate flex h-5 items-center px-4 text-xs duration-200",
-      "[clip-path:polygon(6px_0,0_50%,6px_100%,calc(100%-6px)_100%,100%_50%,calc(100%-6px)_0)]",
-      variant === "outline" ? "text-primary" : "text-primary-content",
-    ]}
-  >
-    {variant === "outline" && (
-      <div
-        class:list={[
-          "bg-base-100 absolute top-[1px] right-[1.4px] bottom-[1px] left-[1.4px] -z-1",
-          "[clip-path:polygon(5.4px_0,0_50%,5.4px_100%,calc(100%-5.4px)_100%,100%_50%,calc(100%-5.4px)_0)]",
-        ]}
-      />
-    )}
-    <slot />
-  </div>
-</div>
+<El
+  href={href}
+  class:list={["tag hud", active && "is-current"]}
+  aria-current={href && active ? "page" : undefined}
+>
+  <slot />
+</El>
+
+<style>
+  .tag {
+    --cut: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    height: 1.5rem;
+    padding-inline: 0.6rem 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%
+    );
+    transition: color 0.2s;
+  }
+  a.tag:hover {
+    color: var(--color-primary);
+  }
+  .tag.is-current {
+    --hud-line: var(--color-primary);
+    --hud-bg: var(--color-primary);
+    color: var(--color-primary-content);
+  }
+</style>

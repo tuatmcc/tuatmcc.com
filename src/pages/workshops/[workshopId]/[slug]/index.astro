@@ -1,7 +1,10 @@
 ---
 export const prerender = true;
 import { type CollectionEntry, getCollection, render } from "astro:content";
-import WorkshopDrawer from "@components/pages/workshops/WorkshopDrawer.astro";
+import Navbar from "@components/Navbar.astro";
+import PageBackdrop from "@components/PageBackdrop.astro";
+import WorkshopChapters from "@components/pages/workshops/WorkshopChapters.astro";
+import Toc from "@components/Toc.astro";
 import GlobalLayout from "@layouts/GlobalLayout.astro";
 import { Icon } from "astro-icon/components";
 
@@ -31,8 +34,10 @@ export async function getStaticPaths() {
 
 const { page, pages } = Astro.props;
 const { Content, headings } = await render(page);
-const currentPageIndex = pages.findIndex((p) => p.id === page.id);
-const totalPages = pages.length;
+const index = pages.findIndex((p) => p.id === page.id);
+const prev = pages[index - 1];
+const next = pages[index + 1];
+const count = (n: number) => String(n).padStart(2, "0");
 ---
 
 <GlobalLayout title={page.data.title}>
@@ -42,161 +47,105 @@ const totalPages = pages.length;
     rel="stylesheet"
   />
 
-  <WorkshopDrawer pages={pages} headings={headings} activePageId={page.id}>
-    <div class="flex flex-1">
-      <main class="mx-auto flex w-4xl max-w-full flex-col gap-4 p-4">
-        <div class="pt-navbar-with-margin pb-24">
-          <h1 class="text-3xl font-bold">{page.data.title}</h1>
+  <Navbar />
+  <PageBackdrop plain>
+    <div class="mx-auto grid max-w-7xl gap-6 px-3 pt-6 pb-24 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:px-10 lg:pt-10 xl:grid-cols-[15rem_minmax(0,1fr)_15rem]">
+      <aside class="lg:row-span-1">
+        <div class="panel p-5 lg:sticky lg:top-[calc(var(--spacing-navbar)+2rem)] lg:max-h-[calc(100dvh-var(--spacing-navbar)-4rem)] lg:overflow-y-auto">
+          <a
+            href="/workshops"
+            class="font-orbitron text-base-content/60 hover:text-primary text-xs tracking-[0.2em] uppercase transition-colors"
+          >
+            &larr; Workshops
+          </a>
+          {pages.length > 1 && (
+            <details class="chapters mt-6" open>
+              <summary class="eyebrow text-base-content/60 mb-2 cursor-pointer">
+                Chapters
+              </summary>
+              <WorkshopChapters pages={pages} activePageId={page.id} />
+            </details>
+          )}
         </div>
-        <article
-          class:list={[
-            "prose dark:prose-invert max-w-none overflow-hidden",
-            "prose-h1:border-l-12 prose-h1:border-primary prose-h1:pl-3 prose-h1:border-b-2 prose-h1:text-2xl",
-            "prose-h2:border-l-8 prose-h2:border-primary prose-h2:pl-2 prose-h2:border-b-2",
-            "prose-h3:border-primary prose-h3:border-l-4 prose-h3:pl-2",
-            "prose-code:rounded-sm",
-          ]}
-        >
+      </aside>
+
+      <main class="panel min-w-0 px-5 py-8 sm:px-10 sm:py-12 lg:px-14">
+        {pages.length > 1 && (
+          <p class="font-orbitron text-primary text-xs tracking-[0.3em]">
+            CHAPTER {count(index + 1)} / {count(pages.length)}
+          </p>
+        )}
+        <h1 class="mt-3 text-[clamp(1.75rem,4vw,2.75rem)] leading-tight font-bold">
+          {page.data.title}
+        </h1>
+
+        <article class="prose dark:prose-invert article-prose prose-code:rounded-sm mt-12 max-w-none overflow-hidden">
           <Content />
         </article>
 
-        <div class="border-base-300 mt-12 mb-8 border-t pt-8">
-          <div class="flex items-center justify-between">
-            {currentPageIndex > 0 ? (
-              <a
-                href={`/workshops/${pages[currentPageIndex - 1]?.id}`}
-                class="btn btn-outline btn-primary"
-              >
-                <Icon name="ri:arrow-left-line" class="h-4 w-4" />
-                前のページ
-              </a>
-            ) : (
-              <div />
-            )}
-
-            {currentPageIndex < totalPages - 1 ? (
-              <a
-                href={`/workshops/${pages[currentPageIndex + 1]?.id}`}
-                class="btn btn-primary"
-              >
-                次のページ
-                <Icon name="ri:arrow-right-line" class="h-4 w-4" />
-              </a>
-            ) : (
-              <a href="/workshops" class="btn btn-success">
-                <Icon name="ri:check-line" class="h-4 w-4" />
-                完了
-              </a>
-            )}
-          </div>
-        </div>
+        <nav
+          class="rule mt-16 flex flex-wrap items-center justify-between gap-4 border-t pt-8"
+          aria-label="ページ"
+        >
+          {prev ? (
+            <a href={`/workshops/${prev.id}`} class="hud-btn hud-btn-ghost cut">
+              <Icon
+                name="ri:arrow-left-line"
+                class="h-4 w-4"
+                aria-hidden="true"
+              />
+              Prev
+            </a>
+          ) : (
+            <span />
+          )}
+          {next ? (
+            <a href={`/workshops/${next.id}`} class="hud-btn cut">
+              Next
+              <Icon
+                name="ri:arrow-right-line"
+                class="h-4 w-4"
+                aria-hidden="true"
+              />
+            </a>
+          ) : (
+            <a href="/workshops" class="hud-btn cut">
+              <Icon name="ri:check-line" class="h-4 w-4" aria-hidden="true" />
+              Finish
+            </a>
+          )}
+        </nav>
       </main>
+
+      <aside class="hidden xl:block">
+        <div class="panel sticky top-[calc(var(--spacing-navbar)+2rem)] max-h-[calc(100dvh-var(--spacing-navbar)-4rem)] overflow-y-auto p-5">
+          <Toc headings={headings} />
+        </div>
+      </aside>
     </div>
-  </WorkshopDrawer>
+  </PageBackdrop>
 </GlobalLayout>
 
-<script>
-  const tocLinks = document.querySelectorAll('a[href^="#"]');
-  tocLinks.forEach((link) => {
-    link.addEventListener("click", (e) => {
-      e.preventDefault();
-      const targetId = link.getAttribute("href")?.slice(1);
-      if (targetId === undefined || targetId === "") return;
-
-      const targetElement = document.querySelector<HTMLElement>(
-        `#${CSS.escape(targetId)}`,
-      );
-      if (targetElement) {
-        targetElement.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-
-        const dropdown = link.closest(".dropdown");
-        if (dropdown) {
-          const button = dropdown.querySelector<HTMLElement>('[tabindex="0"]');
-          if (button) button.blur();
-        }
-      }
-    });
-  });
-
-  const sectionObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const id = entry.target.id;
-          document.querySelectorAll(".toc-link").forEach((link) => {
-            link.classList.remove(
-              "bg-primary",
-              "text-primary-content",
-              "shadow-md",
-            );
-            link.classList.add("hover:bg-base-200");
-          });
-          document
-            .querySelectorAll(`a[href="#${id}"].toc-link`)
-            .forEach((link) => {
-              link.classList.add(
-                "bg-primary",
-                "text-primary-content",
-                "shadow-md",
-              );
-              link.classList.remove("hover:bg-base-200");
-            });
-        }
-      });
-    },
-    {
-      threshold: 0.5,
-      rootMargin: "-100px 0px -100px 0px",
-    },
-  );
-
-  document.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((heading) => {
-    if (heading.id) {
-      sectionObserver.observe(heading);
-    }
-  });
-</script>
-
 <style>
-  .line-clamp-1 {
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  .chapters summary {
+    list-style: none;
   }
-
-  .line-clamp-2 {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  .chapters summary::-webkit-details-marker {
+    display: none;
   }
-
-  .progress::-webkit-progress-bar {
-    background-color: rgba(255, 255, 255, 0.2);
-  }
-
-  .progress::-webkit-progress-value {
-    border-radius: 0.5rem;
-  }
-
-  .drawer-side aside::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .drawer-side aside::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .drawer-side aside::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: 3px;
-  }
-
-  .drawer-side aside::-webkit-scrollbar-thumb:hover {
-    background: rgba(0, 0, 0, 0.3);
+  /* wide screens: the chapter list is always open */
+  @media (min-width: 1024px) {
+    .chapters summary {
+      pointer-events: none;
+    }
   }
 </style>
+
+<script>
+  // phones start with the chapter list folded so the article comes first
+  if (!matchMedia("(min-width: 1024px)").matches) {
+    document
+      .querySelector<HTMLDetailsElement>(".chapters")
+      ?.removeAttribute("open");
+  }
+</script>

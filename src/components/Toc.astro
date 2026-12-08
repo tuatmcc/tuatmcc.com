@@ -1,0 +1,101 @@
+---
+/**
+ * Table of contents for a rendered article, styled like the section index on
+ * the home page: a thin rule, muted entries, the current heading in primary.
+ * Pair it with a container that has the `article-prose` class.
+ */
+import type { MarkdownHeading } from "astro";
+
+export interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const top = Math.min(...headings.map((h) => h.depth));
+const items = headings.filter((h) => h.depth <= top + 1);
+---
+
+{items.length > 0 && (
+  <nav class="toc" aria-label="目次">
+    <p class="eyebrow text-base-content/60 mb-4">Contents</p>
+    <ol class="toc-list">
+      {items.map(({ depth, slug, text }) => (
+        <li>
+          <a
+            href={`#${slug}`}
+            class:list={["toc-link", depth > top && "is-sub"]}
+          >
+            {text}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+<style>
+  .toc-list {
+    display: grid;
+    border-left: 1px solid
+      color-mix(in oklab, var(--color-base-content) 18%, transparent);
+  }
+  .toc-link {
+    position: relative;
+    display: block;
+    padding: 0.3rem 0 0.3rem 1rem;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+    transition: color 0.2s;
+  }
+  .toc-link.is-sub {
+    padding-left: 1.9rem;
+    font-size: 0.75rem;
+  }
+  .toc-link::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--color-primary);
+    scale: 1 0;
+    transition: scale 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .toc-link:hover,
+  .toc-link[aria-current] {
+    color: var(--color-primary);
+  }
+  .toc-link[aria-current]::before {
+    scale: 1 1;
+  }
+</style>
+
+<script>
+  // the current entry is the last heading that has scrolled past the top quarter
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".toc-link")];
+  const headings = [
+    ...document.querySelectorAll<HTMLElement>(
+      ".article-prose :is(h1, h2, h3, h4)[id]",
+    ),
+  ].filter((h) => links.some((a) => a.getAttribute("href") === `#${h.id}`));
+
+  const sync = () => {
+    const line = innerHeight * 0.25;
+    const current = headings.findLast(
+      (h) => h.getBoundingClientRect().top <= line,
+    );
+    const hash = current ? `#${current.id}` : "";
+    links.forEach((a) =>
+      a.getAttribute("href") === hash
+        ? a.setAttribute("aria-current", "true")
+        : a.removeAttribute("aria-current"),
+    );
+  };
+
+  if (links.length > 0) {
+    addEventListener("scroll", sync, { passive: true });
+    sync();
+  }
+</script>
