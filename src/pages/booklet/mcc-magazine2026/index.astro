@@ -1,0 +1,124 @@
+---
+export const prerender = true;
+
+import { Image } from "astro:assets";
+import Navbar from "@components/Navbar.astro";
+import PostsBackdrop from "@components/pages/posts/PostsBackdrop.astro";
+import GlobalLayout from "@layouts/GlobalLayout.astro";
+import cover from "./img/cover.png";
+
+type Article = {
+  readonly title: string;
+  readonly subtitle?: string;
+  readonly author: string;
+  readonly page: number;
+};
+
+const articles: readonly Article[] = [
+  {
+    page: 6,
+    title: "学祭用のミニロボットを学祭1週間前から作った話",
+    subtitle: "赤外線で撃ち合う2輪ロボの設計",
+    author: "fan.beep",
+  },
+  {
+    page: 11,
+    title: "Looking Glass Goで美少女鑑賞",
+    author: "イノユウ",
+  },
+  {
+    page: 15,
+    title: "機械学習で株価を予測したら、ランダムに負けた話",
+    subtitle: "日本株の将来リターン予測",
+    author: "KITASHIMA",
+  },
+  {
+    page: 19,
+    title: "Web技術でロボット開発",
+    subtitle: "MoonBit・WebXR・MoQでヒューマノイド開発に挑戦する",
+    author: "OJII3 / おかず",
+  },
+  {
+    page: 22,
+    title: "動かして理解するDRM with Readium LCP",
+    author: "ru3",
+  },
+  {
+    page: 26,
+    title: "drandで電子タイムカプセルをつくろう！",
+    author: "shima",
+  },
+  {
+    page: 28,
+    title: "Media over QUIC を布教したい",
+    author: "SUGAWA",
+  },
+  {
+    page: 32,
+    title: "Midi Converter Chan",
+    subtitle: "MIDIビジュアライザー動画からの楽譜起こし",
+    author: "yufox",
+  },
+];
+---
+
+<GlobalLayout title="MCC Magazine 2026 | MCC">
+  <Navbar />
+  <PostsBackdrop watermark="MCC MAGAZINE 2026">
+    <main class="mx-auto max-w-4xl px-4 py-8">
+      <header class="border-divider border-b pb-8">
+        <a href="/booklet" class="text-sm text-gray-500 hover:underline">
+          &larr; Booklet
+        </a>
+        <p class="font-orbitron text-primary mt-6 text-sm tracking-wider">
+          MCC MAGAZINE 2026
+        </p>
+        <h1 class="font-orbitron mt-2 text-4xl font-medium">目次</h1>
+      </header>
+
+      <section class="mt-8 flex flex-col gap-8 md:flex-row md:items-start">
+        <Image
+          src={cover}
+          alt="MCC Magazine 2026 表紙"
+          class="border-divider w-full shrink-0 border shadow-lg md:w-72"
+        />
+        <div class="min-w-0 flex-1">
+          <p class="leading-7">
+            マイクロコンピュータークラブの部誌です。
+            <br />
+            総勢8名による技術記事のごった煮です。
+          </p>
+          <dl class="border-divider mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 border-t pt-6 text-sm">
+            <dt class="font-semibold whitespace-nowrap">発行年月日</dt>
+            <dd>2026年12月31日（C109 Day3）</dd>
+            <dt class="font-semibold whitespace-nowrap">頒布スペース</dt>
+            <dd>木曜日 南地区 “ｍ”ブロック－17b (南１ホール)</dd>
+            <dt class="font-semibold whitespace-nowrap">頒布価格</dt>
+            <dd>未定</dd>
+            <dt class="font-semibold whitespace-nowrap">仕様</dt>
+            <dd>JIS B5/40P</dd>
+          </dl>
+        </div>
+      </section>
+
+      <ol class="mt-12">
+        {articles.map((article) => (
+          <li class="border-divider border-b">
+            <div class="flex items-start gap-4 py-5">
+              <span class="font-orbitron text-primary w-10 shrink-0 text-right text-lg leading-7">
+                {article.page}
+              </span>
+              <div class="min-w-0 flex-1">
+                <h2 class="leading-7 font-semibold">{article.title}</h2>
+                {article.subtitle && (
+                  <p class="mt-1 text-sm text-gray-500">{article.subtitle}</p>
+                )}
+                <p class="mt-1 text-xs text-gray-500">{article.author}</p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </main>
+  </PostsBackdrop>
+</GlobalLayout>
