@@ -33,7 +33,8 @@ const words = ["MICRO", "COMPUTER", "CLUB"];
 </div>
 
 <p
-  class="font-orbitron text-base-content/60 absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs tracking-[0.3em] lg:flex"
+  id="scroll-hint"
+  class="scroll-hint font-orbitron text-base-content/60 absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs tracking-[0.3em] lg:flex"
   aria-hidden="true"
 >
   Scroll
@@ -70,4 +71,24 @@ const words = ["MICRO", "COMPUTER", "CLUB"];
       translate: 0 0.4em;
     }
   }
+
+  /* the hint fades out once the page has started to scroll, and back at the top */
+  .scroll-hint {
+    transition:
+      opacity 0.4s ease,
+      visibility 0.4s;
+  }
+  .scroll-hint.is-gone {
+    opacity: 0;
+    visibility: hidden;
+  }
 </style>
+
+<script>
+  const hint = document.querySelector<HTMLElement>("#scroll-hint");
+  if (hint) {
+    const sync = () => hint.classList.toggle("is-gone", scrollY > 40);
+    addEventListener("scroll", sync, { passive: true });
+    sync();
+  }
+</script>
