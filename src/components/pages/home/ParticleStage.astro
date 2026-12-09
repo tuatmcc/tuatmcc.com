@@ -235,6 +235,22 @@
     },
     { passive: true },
   );
+  // phones: a drag turns into a page scroll and pointer events stop there,
+  // but touch events keep coming, so the finger stirs the cube the whole way
+  const followTouch = (e: TouchEvent) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    pointer.x = touch.clientX;
+    pointer.y = touch.clientY;
+  };
+  const releaseTouch = () => {
+    pointer.x = -9999;
+    pointer.y = -9999;
+  };
+  addEventListener("touchstart", followTouch, { passive: true });
+  addEventListener("touchmove", followTouch, { passive: true });
+  addEventListener("touchend", releaseTouch, { passive: true });
+  addEventListener("touchcancel", releaseTouch, { passive: true });
   addEventListener("resize", () => {
     layout();
     if (still) frame(0);
