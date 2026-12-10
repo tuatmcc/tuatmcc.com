@@ -38,6 +38,9 @@ const NAMES: Readonly<Record<ItemKind, string>> = {
   booklets: "部誌",
 };
 
+// written by hand in the site, so the page for this ID is already taken
+const FIRST_ISSUE = "mcc-magazine2026";
+
 const splitList = (text: string): string[] =>
   text.split(/[,、\s]+/u).filter((item) => item !== "");
 
@@ -166,6 +169,23 @@ function ImageField({
   );
 }
 
+/** Files an entry pointed at before and no longer does (a changed or removed picture). */
+function replacedImages(
+  before: ItemData,
+  after: ItemValues,
+  kind: ItemKind,
+): string[] {
+  const names: string[] = [];
+  for (const { key, type } of SCHEMAS[kind]) {
+    if (type !== "image") continue;
+    const old = before.values.text[key] ?? "";
+    if (old.startsWith("./") && old !== (after.text[key] ?? "")) {
+      names.push(old.slice(2));
+    }
+  }
+  return names;
+}
+
 export default function ItemEditor({
   token,
   kind,
@@ -280,7 +300,27 @@ export default function ItemEditor({
       if (!/^[a-z0-9]+(-[a-z0-9]+)*$/u.test(id)) {
         return "ID は、半角の英小文字・数字・ハイフンだけにしてください。";
       }
-      if (taken.has(id)) return "同じ ID のものがすでにあります。";
+      if (taken.has(id) || (kind === "booklets" && id === FIRST_ISSUE)) {
+        return "同じ ID のものがすでにあります。";
+      }
+    }
+    for (const field of schema) {
+      const columns = field.columns ?? [];
+      const incomplete = filledRows(merged.rows[field.key] ?? [], columns).some(
+        (row) =>
+          columns.some(
+            (column) =>
+              column.required === true && (row[column.key] ?? "").trim() === "",
+          ),
+      );
+      if (incomplete) {
+        return `「${field.label}」の行に、入っていない欄があります。`;
+      }
+      const badPage = (merged.rows[field.key] ?? []).some(
+        (row) =>
+          row.page !== undefined && !/^\d+$/u.test(row.page.trim() || "0"),
+      );
+      if (badPage) return "ページは、数字で入れてください。";
     }
     for (const field of schema) {
       if (field.key === "links") {
@@ -304,6 +344,9 @@ export default function ItemEditor({
     setError("");
     try {
       const used = [...picked].filter(([name]) => text.includes(`./${name}`));
+      const dropped = replacedImages(initial, merged, kind).map(
+        (name) => `${kind}/${targetSlug}/${name}`,
+      );
       const url = await commitFiles(
         token,
         `${kind === "products" ? "product" : "booklet"}: ${targetSlug} を${slug === null ? "追加" : "更新"}`,
@@ -314,6 +357,7 @@ export default function ItemEditor({
             contents: image.bytes,
           })),
         ],
+        slug === null ? [] : dropped,
       );
       onSaved(targetSlug, url);
     } catch (error_) {

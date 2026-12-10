@@ -20,6 +20,8 @@ export type Column = Readonly<{
   key: string;
   label: string;
   placeholder: string;
+  /** The site cannot be built if a filled-in row lacks this. */
+  required?: boolean;
 }>;
 
 export type FieldSpec = Readonly<{
@@ -50,8 +52,13 @@ export const SCHEMAS: Readonly<Record<ItemKind, readonly FieldSpec[]>> = {
       type: "rows",
       hint: "GitHub やデモのページなど",
       columns: [
-        { key: "label", label: "表示する名前", placeholder: "GitHub" },
-        { key: "url", label: "URL", placeholder: "https://" },
+        {
+          key: "label",
+          label: "表示する名前",
+          placeholder: "GitHub",
+          required: true,
+        },
+        { key: "url", label: "URL", placeholder: "https://", required: true },
       ],
     },
     {
@@ -73,8 +80,18 @@ export const SCHEMAS: Readonly<Record<ItemKind, readonly FieldSpec[]>> = {
       type: "rows",
       hint: "発行年月日・頒布スペース・価格・仕様など",
       columns: [
-        { key: "term", label: "項目", placeholder: "頒布価格" },
-        { key: "value", label: "内容", placeholder: "500円" },
+        {
+          key: "term",
+          label: "項目",
+          placeholder: "頒布価格",
+          required: true,
+        },
+        {
+          key: "value",
+          label: "内容",
+          placeholder: "500円",
+          required: true,
+        },
       ],
     },
     {
@@ -82,8 +99,8 @@ export const SCHEMAS: Readonly<Record<ItemKind, readonly FieldSpec[]>> = {
       label: "目次",
       type: "rows",
       columns: [
-        { key: "page", label: "ページ", placeholder: "6" },
-        { key: "title", label: "記事の題", placeholder: "" },
+        { key: "page", label: "ページ", placeholder: "6", required: true },
+        { key: "title", label: "記事の題", placeholder: "", required: true },
         { key: "subtitle", label: "副題", placeholder: "" },
         { key: "author", label: "書いた人", placeholder: "" },
       ],

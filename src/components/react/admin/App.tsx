@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { SubmitEvent as FormSubmitEvent } from "react";
 import { emptyMeta, parsePost } from "@libs/cms/frontmatter";
 import type { PostData } from "@libs/cms/frontmatter";
@@ -110,6 +110,8 @@ export default function App() {
   const [token, setToken] = useState<string | null>(loadToken);
   const [viewer, setViewer] = useState<Viewer | null>(null);
   const [kind, setKind] = useState<Dir>("posts");
+  // the tab that is showing now, for answers that arrive after it was switched
+  const kindRef = useRef<Dir>("posts");
   const [slugs, setSlugs] = useState<readonly string[]>([]);
   const [summaries, setSummaries] = useState<ReadonlyMap<string, PostSummary>>(
     new Map(),
@@ -131,6 +133,7 @@ export default function App() {
     setToken(null);
     setViewer(null);
     setCurrent(null);
+    setDirty(false);
   }, []);
 
   const onFailure = useCallback(
@@ -190,6 +193,7 @@ export default function App() {
     setNotice(null);
     try {
       const text = await fetchItemText(token, kind, slug);
+      if (kindRef.current !== kind) return;
       setCurrent(
         kind === "posts"
           ? { key: slug, slug, post: parsePost(text), item: null }
@@ -250,6 +254,8 @@ export default function App() {
     setSlugs([]);
     setSummaries(new Map());
     setCurrent(null);
+    setDirty(false);
+    kindRef.current = next;
     setQuery("");
     setProblem("");
     setNotice(null);
@@ -297,6 +303,7 @@ export default function App() {
         fetchItemText(token, kind, slug),
         listSlugs(token, kind),
       ]);
+      if (kindRef.current !== kind) return;
       setSlugs(list);
       // a new key, so the editor starts again from what is now on GitHub
       const key = `${slug}@${String(Date.now())}`;
@@ -305,6 +312,7 @@ export default function App() {
         setSummaries((previous) =>
           new Map(previous).set(slug, {
             title: post.meta.title,
+            date: post.meta.date,
             tags: post.meta.tags,
             draft: post.meta.draft,
           }),
@@ -315,6 +323,7 @@ export default function App() {
         setSummaries((previous) =>
           new Map(previous).set(slug, {
             title: item.values.text.title ?? "",
+            date: item.values.text.date ?? "",
             tags: item.values.lists.tags ?? [],
             draft: item.values.flags.draft ?? false,
           }),
@@ -328,14 +337,22 @@ export default function App() {
 
   const shown = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return slugs.filter(
+    const matching = slugs.filter(
       (slug) =>
         needle === "" ||
         `${slug} ${summaries.get(slug)?.title ?? ""}`
           .toLowerCase()
           .includes(needle),
     );
-  }, [slugs, summaries, query]);
+    // articles are already newest first by name; the others carry their date inside
+    return kind === "posts"
+      ? matching
+      : matching.toSorted((a, b) =>
+          (summaries.get(b)?.date ?? "").localeCompare(
+            summaries.get(a)?.date ?? "",
+          ),
+        );
+  }, [slugs, summaries, query, kind]);
   const noun = KINDS.find(({ dir }) => dir === kind)?.noun ?? "記事";
   const taken = useMemo(() => new Set(slugs), [slugs]);
   const knownTags = useMemo(() => {

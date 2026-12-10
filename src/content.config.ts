@@ -43,7 +43,13 @@ const products = defineCollection({
       summary: z.string().optional(),
       image: image().optional(),
       tags: z.string().array().default([]),
-      links: z.object({ label: z.string(), url: z.url() }).array().default([]),
+      links: z
+        .object({
+          label: z.string(),
+          url: z.url().refine((url) => /^https?:/u.test(url)),
+        })
+        .array()
+        .default([]),
       authors: z.string().array().default([]),
       // shown on the home page
       featured: z.boolean().default(false),

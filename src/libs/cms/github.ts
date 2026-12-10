@@ -63,7 +63,7 @@ const Tree = z.object({
 /** The folders of the content repository the editor works in. */
 export type Dir = "posts" | "products" | "booklets";
 
-/** Folder names under one of them, newest first (articles start with their date). */
+/** Folder names under one of them in reverse name order (articles start with their date, so that is newest first for them). */
 export async function listSlugs(token: string, dir: Dir): Promise<string[]> {
   const pattern = new RegExp(`^${dir}/([^/]+)/index\\.md$`, "u");
   const res = await request(
@@ -93,6 +93,8 @@ export async function fetchItemText(
 
 export type PostSummary = {
   title: string;
+  /** YYYY-MM-DD, or empty when unknown */
+  date: string;
   tags: readonly string[];
   draft: boolean;
 };
@@ -102,7 +104,7 @@ export async function fetchSummary(
   dir: Dir,
   slug: string,
 ): Promise<PostSummary> {
-  const none = { title: "", tags: [], draft: false };
+  const none = { title: "", date: "", tags: [], draft: false };
   try {
     const res = await fetch(
       `${RAW}/${dir}/${encodeURIComponent(slug)}/index.md`,
@@ -111,11 +113,17 @@ export async function fetchSummary(
     const text = await res.text();
     if (dir === "posts") {
       const { meta } = parsePost(text);
-      return { title: meta.title, tags: meta.tags, draft: meta.draft };
+      return {
+        title: meta.title,
+        date: meta.date,
+        tags: meta.tags,
+        draft: meta.draft,
+      };
     }
     const { values } = parseItem(text, dir);
     return {
       title: values.text.title ?? "",
+      date: values.text.date ?? "",
       tags: values.lists.tags ?? [],
       draft: values.flags.draft ?? false,
     };
@@ -157,6 +165,7 @@ export async function commitFiles(
   token: string,
   message: string,
   files: readonly Readonly<CommitFile>[],
+  removed: readonly string[] = [],
 ): Promise<string> {
   const ref = Ref.parse(
     await (
@@ -185,7 +194,10 @@ export async function commitFiles(
             branchName: REPO.branch,
           },
           message: { headline: message },
-          fileChanges: { additions },
+          fileChanges: {
+            additions,
+            deletions: removed.map((path) => ({ path })),
+          },
           expectedHeadOid: ref.object.sha,
         },
       },
