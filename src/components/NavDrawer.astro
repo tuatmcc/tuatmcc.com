@@ -317,11 +317,7 @@ const isCurrent = (href: string) =>
 </style>
 
 <script>
-  function must<T extends Element>(selector: string): T {
-    const el = document.querySelector<T>(selector);
-    if (!el) throw new Error(`${selector} not found`);
-    return el;
-  }
+  import { must } from "@libs/dom";
 
   const menu = must<HTMLDialogElement>("#site-menu");
   const opener = must<HTMLButtonElement>(".menu-toggle:not([data-close])");

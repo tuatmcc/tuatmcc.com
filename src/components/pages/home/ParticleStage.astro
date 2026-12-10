@@ -45,6 +45,8 @@
 </style>
 
 <script>
+  import { must } from "@libs/dom";
+
   // the three faces of src/assets/logo.svg (128 × 128)
   const FACES: [string, string][] = [
     [
@@ -77,12 +79,6 @@
   const SAMPLE = 128;
   const STEP = 2;
   const PUSH_RADIUS2 = 3600;
-
-  function must<T extends Element>(selector: string): T {
-    const el = document.querySelector<T>(selector);
-    if (!el) throw new Error(`${selector} not found`);
-    return el;
-  }
 
   function sampleLogo(): Point[] {
     const off = document.createElement("canvas");
