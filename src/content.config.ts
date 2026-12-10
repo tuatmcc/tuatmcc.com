@@ -6,7 +6,7 @@ const posts = defineCollection({
   loader: syncedContentGlob("**/index.md", "./content/posts"),
   schema: z.object({
     title: z.string(),
-    date: z.date(),
+    date: z.coerce.date(),
     author: z.string().optional(),
     authors: z.string().array().optional(),
     draft: z.boolean().optional(),
@@ -18,7 +18,7 @@ const workshopCovers = defineCollection({
   loader: syncedContentGlob("*/index.md", "./content/workshops"),
   schema: z.object({
     title: z.string(),
-    date: z.date(),
+    date: z.coerce.date(),
     draft: z.boolean().optional(),
     author: z.string().optional(),
     authors: z.string().array().optional(),

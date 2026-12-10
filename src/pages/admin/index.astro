@@ -1,0 +1,27 @@
+---
+import "../../styles/global.css";
+import { Font } from "astro:assets";
+import ThemeContext from "@components/ThemeContext.astro";
+import App from "../../components/react/admin/App";
+---
+
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap"
+    />
+    <title>MCC 記事の管理</title>
+    <ThemeContext />
+    <Font cssVariable="--font-family-orbitron" />
+  </head>
+  <body class="bg-base-100 text-base-content">
+    <App client:only="react" />
+  </body>
+</html>

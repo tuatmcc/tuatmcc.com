@@ -36,5 +36,20 @@
       { "ignoreInferredTypes": true }
     ],
     "eslint/no-console": "error"
-  }
+  },
+  "overrides": [
+    {
+      // The article editor (/admin) is an interactive app, not a page: the limits that
+      // keep page components small and the React render-cost rules would only get in the way.
+      "files": ["src/components/react/admin/**", "src/libs/cms/**"],
+      "rules": {
+        "eslint/max-lines": "off",
+        "eslint/max-lines-per-function": "off",
+        "react-perf/jsx-no-new-function-as-prop": "off",
+        "react-perf/jsx-no-new-object-as-prop": "off",
+        "react-perf/jsx-no-new-array-as-prop": "off",
+        "typescript/prefer-readonly-parameter-types": "off"
+      }
+    }
+  ]
 }

@@ -1,0 +1,93 @@
+# 記事の管理画面（CMS）
+
+`https://tuatmcc.com/admin/` で、記事（`tuatmcc/hp-md-content` の `posts/`）を書いたり直したりできます。
+保存すると、記事のリポジトリの `main` に直接コミットされ、サイトが作り直されて公開されます。
+
+- 編集できる人は、`hp-md-content` に書き込み権限がある人です（GitHub が判断します）
+- 画面は、このリポジトリの `src/components/react/admin/` にある自作のエディタです
+- 左に記事の一覧、真ん中に書く欄、右にプレビューが出ます（スマホでは「書く／プレビュー」の切り替え）
+- 画像は、貼り付けかドラッグで入れられます。記事と同じフォルダに、1回のコミットで保存されます
+- 「Qiita から取り込む」に、Qiita の記事の URL を貼ると、本文と画像の参照を、新しい記事として取り込めます
+  - `:::note` は引用に、`` ```ts:ファイル名 `` はサイトのコードブロックの書き方に変えます
+  - 画像は Qiita 上のものを、そのまま参照します（記事のフォルダには保存されません）
+  - 公開されている記事だけ取り込めます
+- 下書きをオンにした記事は、サイトに出ません
+- Ctrl（Mac は Cmd）+ S で保存できます
+
+プレビューは、サイトの表示と少し違います。数式やコードの装飾は、サイト側の仕組みで描くためです。
+
+## しくみ
+
+1. 「GitHub でログイン」を押すと、`/api/auth` から GitHub のログイン画面に移ります
+2. ログインすると `/api/callback` が GitHub からトークンを受け取り、管理画面に渡します
+   （トークンは、そのブラウザのタブにだけ保存され、閉じると消えます）
+3. 管理画面は、そのトークンで GitHub の API を呼び、`hp-md-content` に直接コミットします
+4. `hp-md-content` の `main` が更新されると、GitHub Actions が `content-updated` を送り、
+   このリポジトリの deploy が走って、サイトが作り直されます
+
+OAuth を使わずに、個人のアクセストークン（`repo` の権限）でもログインできます。
+
+## はじめに一度だけする設定
+
+### 1. GitHub の OAuth App を作る（組織の管理者）
+
+組織の Settings → Developer settings → OAuth Apps → New OAuth App
+
+| 項目 | 値 |
+| --- | --- |
+| Application name | MCC 記事の管理 |
+| Homepage URL | `https://tuatmcc.com` |
+| Authorization callback URL | `https://tuatmcc.com/api/callback` |
+
+作ったあとに、Client ID と、Generate a new client secret で作った Client secret を控えます。
+組織が「サードパーティのアクセス制限」をしている場合は、組織の設定で、この App を承認します。
+
+### 2. Worker に秘密の値を入れる
+
+`GITHUB_OAUTH_ID` に Client ID、`GITHUB_OAUTH_SECRET` に Client secret を、`DISCORD_INVITE` などと同じやり方で、
+本番の Worker `tuatmcc-com` の Secret として登録します。
+
+登録するまでは、「GitHub でログイン」を押すと、ログインできませんでした、と出ます。
+その間も、「アクセストークンでログイン」では使えます。
+
+### 3. 記事のリポジトリに、書き込み権限を付ける
+
+`hp-md-content` の Settings → Collaborators and teams で、組織のメンバー全員の Team（または組織全体）に Write を付けます。
+
+### 4. 保存したらサイトを作り直す仕組み（hp-md-content 側）
+
+`tuatmcc/hp-md-content` に、次のワークフローを `.github/workflows/notify-site.yml` として置きます。
+
+```yaml
+name: Rebuild the site
+on:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - run: >
+          gh api repos/tuatmcc/tuatmcc.com/dispatches
+          -f event_type=content-updated
+        env:
+          GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+```
+
+`SITE_DISPATCH_TOKEN` は、`tuatmcc/tuatmcc.com` だけに対して、Contents の Read and write を付けた、
+fine-grained personal access token です。
+`hp-md-content` の Settings → Secrets and variables → Actions に登録します。
+
+## 記事の書き方の決まり
+
+- 新しい記事を作るときは、「記事ID」（半角の英小文字・数字・ハイフン）を入れてください。
+  `posts/<公開日>-<記事ID>/index.md` として保存されます
+- 著者は、GitHub のユーザー名です。古い記事の `author` は、保存するときに `authors` にまとめられます
+- 画像は 8MB までです
+
+## まだできないこと
+
+- 記事の削除と、記事の名前（URL）の変更
+- 講習会（`workshops/`）の編集
+- Note の取り込み
