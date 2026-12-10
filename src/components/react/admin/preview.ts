@@ -13,7 +13,26 @@ export function renderPreview(
   markdown: string,
   resolveImage: (src: string) => string,
 ): string {
-  const html = DOMPurify.sanitize(marked.parse(markdown, { async: false }));
+  // Imported text is not trusted: no forms, styles or frames, which could imitate
+  // or cover the editor's own buttons.
+  const html = DOMPurify.sanitize(marked.parse(markdown, { async: false }), {
+    FORBID_TAGS: [
+      "style",
+      "form",
+      "input",
+      "button",
+      "textarea",
+      "select",
+      "option",
+      "iframe",
+      "object",
+      "embed",
+      "link",
+      "meta",
+      "base",
+    ],
+    FORBID_ATTR: ["style", "formaction", "action"],
+  });
   const doc = new DOMParser().parseFromString(html, "text/html");
   for (const img of doc.querySelectorAll("img")) {
     const src = img.getAttribute("src") ?? "";

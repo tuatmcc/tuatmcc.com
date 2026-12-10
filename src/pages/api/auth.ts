@@ -27,8 +27,8 @@ export const GET: APIRoute = ({ cookies }) => {
 
   const url = new URL("https://github.com/login/oauth/authorize");
   url.searchParams.set("client_id", GITHUB_OAUTH_ID);
-  // The article repository is public, so write access to public repositories is enough.
-  url.searchParams.set("scope", "public_repo");
+  // No scope: this is a GitHub App, whose tokens reach only the repositories it is installed on
+  // (the article repository) and only what the signed-in person may already do there.
   url.searchParams.set("state", state);
 
   return new Response(null, {

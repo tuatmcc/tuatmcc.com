@@ -55,7 +55,7 @@ export default defineConfig({
         access: "secret",
         optional: false,
       }),
-      // GitHub OAuth App for signing in to the article editor (/admin);
+      // GitHub App for signing in to the article editor (/admin);
       // without them the "Sign in with GitHub" button reports it is not set up
       GITHUB_OAUTH_ID: envField.string({
         context: "server",

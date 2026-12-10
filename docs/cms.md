@@ -26,22 +26,34 @@
 4. `hp-md-content` の `main` が更新されると、GitHub Actions が `content-updated` を送り、
    このリポジトリの deploy が走って、サイトが作り直されます
 
-OAuth を使わずに、個人のアクセストークン（`repo` の権限）でもログインできます。
+GitHub App を使わずに、個人のアクセストークンでもログインできます。
+その場合は、`hp-md-content` だけに、Contents の Read and write を付けた、Fine-grained token を作ってください（Classic token の `repo` は、権限が広すぎます）。
 
 ## はじめに一度だけする設定
 
-### 1. GitHub の OAuth App を作る（組織の管理者）
+### 1. GitHub App を作って入れる（組織の管理者）
 
-組織の Settings → Developer settings → OAuth Apps → New OAuth App
+OAuth App ではなく **GitHub App** にします。ログインした人のトークンが、入れたリポジトリ（`hp-md-content`）の、Contents だけに限られます。
+OAuth App の `public_repo` だと、その人の、すべての公開リポジトリに書けるトークンになってしまいます。
+
+組織の Settings → Developer settings → GitHub Apps → New GitHub App
 
 | 項目 | 値 |
 | --- | --- |
 | Application name | MCC 記事の管理 |
 | Homepage URL | `https://tuatmcc.com` |
-| Authorization callback URL | `https://tuatmcc.com/api/callback` |
+| Callback URL | `https://tuatmcc.com/api/callback` |
+| Expire user authorization tokens | オン（トークンは8時間で切れ、切れたら再ログインになります） |
+| Webhook | Active のチェックを外す |
+| Repository permissions | Contents: Read and write、Metadata: Read-only |
+| Where can this GitHub App be installed? | Only on this account |
 
-作ったあとに、Client ID と、Generate a new client secret で作った Client secret を控えます。
-組織が「サードパーティのアクセス制限」をしている場合は、組織の設定で、この App を承認します。
+作ったあとに、次の2つをします。
+
+- Client ID と、Generate a new client secret で作った Client secret を控えます
+- Install App で、組織に入れて、Repository access を「Only select repositories」→ `hp-md-content` だけにします
+
+人は、ログインのときに、この App を許可します。許可しても、書けるのは、その人が元から書き込める `hp-md-content` だけです。
 
 ### 2. Worker に秘密の値を入れる
 

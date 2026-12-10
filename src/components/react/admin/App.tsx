@@ -91,7 +91,7 @@ function Login({ onToken }: Readonly<{ onToken: (token: string) => void }>) {
             type="password"
             autoComplete="off"
             className="input input-bordered w-full"
-            placeholder="ghp_…（repo の権限があるもの）"
+            placeholder="github_pat_…（hp-md-content の Contents の Read and write）"
             value={pat}
             onChange={(event) => {
               setPat(event.target.value);
