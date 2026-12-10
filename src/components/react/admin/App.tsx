@@ -2,25 +2,38 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SubmitEvent as FormSubmitEvent } from "react";
 import { emptyMeta, parsePost } from "@libs/cms/frontmatter";
 import type { PostData } from "@libs/cms/frontmatter";
+import type { Dir, PostSummary } from "@libs/cms/github";
 import {
-  fetchPostText,
-  fetchTitle,
+  fetchItemText,
+  fetchSummary,
   fetchViewer,
   GitHubError,
-  listPostSlugs,
+  listSlugs,
   REPO,
 } from "@libs/cms/github";
+import { emptyItem, parseItem } from "@libs/cms/items";
+import type { ItemData } from "@libs/cms/items";
 import { fetchQiitaArticle, qiitaIdFromUrl } from "@libs/cms/qiita";
 import { clearToken, loadToken, saveToken, signInWithGitHub } from "./auth";
 import Editor from "./Editor";
+import ItemEditor from "./ItemEditor";
 
 type Viewer = Readonly<{ login: string; canWrite: boolean }>;
 type Current = Readonly<{
   /** Changes whenever a different article is opened, so the editor starts fresh. */
   key: string;
   slug: string | null;
-  initial: PostData;
+  /** The article being edited (posts), or null. */
+  post: PostData | null;
+  /** The product or booklet being edited, or null. */
+  item: ItemData | null;
 }>;
+
+const KINDS: readonly Readonly<{ dir: Dir; tab: string; noun: string }>[] = [
+  { dir: "posts", tab: "記事", noun: "記事" },
+  { dir: "products", tab: "作品", noun: "作品" },
+  { dir: "booklets", tab: "部誌", noun: "部誌" },
+];
 
 const today = () =>
   new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
@@ -96,8 +109,11 @@ function Login({ onToken }: Readonly<{ onToken: (token: string) => void }>) {
 export default function App() {
   const [token, setToken] = useState<string | null>(loadToken);
   const [viewer, setViewer] = useState<Viewer | null>(null);
+  const [kind, setKind] = useState<Dir>("posts");
   const [slugs, setSlugs] = useState<readonly string[]>([]);
-  const [titles, setTitles] = useState<ReadonlyMap<string, string>>(new Map());
+  const [summaries, setSummaries] = useState<ReadonlyMap<string, PostSummary>>(
+    new Map(),
+  );
   const [current, setCurrent] = useState<Current | null>(null);
   const [dirty, setDirty] = useState(false);
   const [query, setQuery] = useState("");
@@ -126,26 +142,33 @@ export default function App() {
   );
 
   useEffect(() => {
-    if (token === null) return;
+    if (token === null) return () => {};
+    let live = true;
     void (async () => {
       try {
         const [who, list] = await Promise.all([
           fetchViewer(token),
-          listPostSlugs(token),
+          listSlugs(token, kind),
         ]);
+        if (!live) return;
         setViewer(who);
         setSlugs(list);
         await Promise.all(
           list.map(async (slug) => {
-            const title = await fetchTitle(slug);
-            setTitles((previous) => new Map(previous).set(slug, title));
+            const summary = await fetchSummary(kind, slug);
+            if (live) {
+              setSummaries((previous) => new Map(previous).set(slug, summary));
+            }
           }),
         );
       } catch (error) {
-        onFailure(error);
+        if (live) onFailure(error);
       }
     })();
-  }, [token, onFailure]);
+    return () => {
+      live = false;
+    };
+  }, [token, kind, onFailure]);
 
   useEffect(() => {
     if (!dirty) return () => {};
@@ -166,8 +189,12 @@ export default function App() {
     setProblem("");
     setNotice(null);
     try {
-      const post = parsePost(await fetchPostText(token, slug));
-      setCurrent({ key: slug, slug, initial: post });
+      const text = await fetchItemText(token, kind, slug);
+      setCurrent(
+        kind === "posts"
+          ? { key: slug, slug, post: parsePost(text), item: null }
+          : { key: slug, slug, post: null, item: parseItem(text, kind) },
+      );
       setListOpen(false);
     } catch (error) {
       onFailure(error);
@@ -178,20 +205,54 @@ export default function App() {
     if (!leave()) return;
     setProblem("");
     setNotice(null);
-    setCurrent({
-      key: `new-${String(Date.now())}`,
-      slug: null,
-      initial: initial ?? {
-        meta: {
-          ...emptyMeta(),
-          date: today(),
-          authors: viewer ? [viewer.login] : [],
-          tags: ["blog"],
+    const key = `new-${String(Date.now())}`;
+    if (kind === "posts") {
+      setCurrent({
+        key,
+        slug: null,
+        item: null,
+        post: initial ?? {
+          meta: {
+            ...emptyMeta(),
+            date: today(),
+            authors: viewer ? [viewer.login] : [],
+            tags: ["blog"],
+          },
+          body: "",
         },
-        body: "",
-      },
-    });
+      });
+    } else {
+      const fresh = emptyItem(kind);
+      const hasAuthors = "authors" in fresh.values.lists;
+      setCurrent({
+        key,
+        slug: null,
+        post: null,
+        item: {
+          ...fresh,
+          values: {
+            ...fresh.values,
+            text: { ...fresh.values.text, date: today() },
+            lists:
+              hasAuthors && viewer
+                ? { ...fresh.values.lists, authors: [viewer.login] }
+                : fresh.values.lists,
+          },
+        },
+      });
+    }
     setListOpen(false);
+  };
+
+  const switchKind = (next: Dir) => {
+    if (next === kind || !leave()) return;
+    setKind(next);
+    setSlugs([]);
+    setSummaries(new Map());
+    setCurrent(null);
+    setQuery("");
+    setProblem("");
+    setNotice(null);
   };
 
   const importQiita = async (event: FormSubmitEvent) => {
@@ -233,14 +294,33 @@ export default function App() {
     setProblem("");
     try {
       const [text, list] = await Promise.all([
-        fetchPostText(token, slug),
-        listPostSlugs(token),
+        fetchItemText(token, kind, slug),
+        listSlugs(token, kind),
       ]);
-      const post = parsePost(text);
       setSlugs(list);
-      setTitles((previous) => new Map(previous).set(slug, post.meta.title));
       // a new key, so the editor starts again from what is now on GitHub
-      setCurrent({ key: `${slug}@${String(Date.now())}`, slug, initial: post });
+      const key = `${slug}@${String(Date.now())}`;
+      if (kind === "posts") {
+        const post = parsePost(text);
+        setSummaries((previous) =>
+          new Map(previous).set(slug, {
+            title: post.meta.title,
+            tags: post.meta.tags,
+            draft: post.meta.draft,
+          }),
+        );
+        setCurrent({ key, slug, post, item: null });
+      } else {
+        const item = parseItem(text, kind);
+        setSummaries((previous) =>
+          new Map(previous).set(slug, {
+            title: item.values.text.title ?? "",
+            tags: item.values.lists.tags ?? [],
+            draft: item.values.flags.draft ?? false,
+          }),
+        );
+        setCurrent({ key, slug, post: null, item });
+      }
     } catch (error) {
       onFailure(error);
     }
@@ -251,10 +331,20 @@ export default function App() {
     return slugs.filter(
       (slug) =>
         needle === "" ||
-        `${slug} ${titles.get(slug) ?? ""}`.toLowerCase().includes(needle),
+        `${slug} ${summaries.get(slug)?.title ?? ""}`
+          .toLowerCase()
+          .includes(needle),
     );
-  }, [slugs, titles, query]);
+  }, [slugs, summaries, query]);
+  const noun = KINDS.find(({ dir }) => dir === kind)?.noun ?? "記事";
   const taken = useMemo(() => new Set(slugs), [slugs]);
+  const knownTags = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const { tags } of summaries.values()) {
+      for (const tag of tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+    return [...counts].toSorted((a, b) => b[1] - a[1]).map(([tag]) => tag);
+  }, [summaries]);
 
   if (token === null) {
     return (
@@ -278,14 +368,27 @@ export default function App() {
             setListOpen(!listOpen);
           }}
         >
-          記事一覧
+          一覧
         </button>
         <h1 className="font-orbitron text-primary mr-2 text-lg">MCC</h1>
-        <span className="text-base-content/70 hidden text-sm sm:inline">
-          記事の管理
-        </span>
+        <div className="join" role="tablist" aria-label="管理するもの">
+          {KINDS.map(({ dir, tab }) => (
+            <button
+              key={dir}
+              type="button"
+              role="tab"
+              aria-selected={kind === dir}
+              className={`btn btn-sm join-item ${kind === dir ? "btn-primary" : ""}`}
+              onClick={() => {
+                switchKind(dir);
+              }}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
         <form
-          className="ml-auto flex items-center gap-1"
+          className={`ml-auto items-center gap-1 ${kind === "posts" ? "flex" : "hidden"}`}
           onSubmit={(event) => void importQiita(event)}
         >
           <input
@@ -308,12 +411,12 @@ export default function App() {
         </form>
         <button
           type="button"
-          className="btn btn-sm btn-primary"
+          className={`btn btn-sm btn-primary ${kind === "posts" ? "" : "ml-auto"}`}
           onClick={() => {
             startNew();
           }}
         >
-          新しい記事
+          新しい{noun}
         </button>
         <span className="text-base-content/70 hidden text-sm sm:inline">
           {viewer?.login}
@@ -359,9 +462,9 @@ export default function App() {
           <div className="p-3">
             <input
               type="search"
-              aria-label="記事をさがす"
+              aria-label={`${noun}をさがす`}
               className="input input-sm input-bordered w-full"
-              placeholder="記事をさがす"
+              placeholder={`${noun}をさがす`}
               value={query}
               onChange={(event) => {
                 setQuery(event.target.value);
@@ -378,10 +481,15 @@ export default function App() {
                   onClick={() => void open(slug)}
                 >
                   <span className="text-base-content/60 block text-xs">
-                    {slug.slice(0, 10)}
+                    {kind === "posts" ? slug.slice(0, 10) : slug}
+                    {summaries.get(slug)?.draft === true ? (
+                      <span className="badge badge-warning badge-sm ml-2">
+                        非公開
+                      </span>
+                    ) : null}
                   </span>
                   <span className="line-clamp-2">
-                    {titles.get(slug) ?? slug}
+                    {summaries.get(slug)?.title ?? slug}
                   </span>
                 </button>
               </li>
@@ -395,18 +503,36 @@ export default function App() {
         <main className="min-w-0 flex-1">
           {current === null ? (
             <div className="text-base-content/60 grid h-full place-items-center p-6 text-center text-sm">
-              左の一覧から記事を選ぶか、「新しい記事」を押してください。
+              左の一覧から{noun}を選ぶか、「新しい{noun}」を押してください。
             </div>
           ) : (
-            <Editor
-              key={current.key}
-              token={token}
-              slug={current.slug}
-              initial={current.initial}
-              taken={taken}
-              onSaved={(slug, url) => void onSaved(slug, url)}
-              onDirtyChange={setDirty}
-            />
+            <>
+              {current.post === null ? null : (
+                <Editor
+                  key={current.key}
+                  token={token}
+                  slug={current.slug}
+                  initial={current.post}
+                  taken={taken}
+                  knownTags={knownTags}
+                  onSaved={(slug, url) => void onSaved(slug, url)}
+                  onDirtyChange={setDirty}
+                />
+              )}
+              {current.item === null || kind === "posts" ? null : (
+                <ItemEditor
+                  key={current.key}
+                  token={token}
+                  kind={kind}
+                  slug={current.slug}
+                  initial={current.item}
+                  taken={taken}
+                  knownTags={knownTags}
+                  onSaved={(slug, url) => void onSaved(slug, url)}
+                  onDirtyChange={setDirty}
+                />
+              )}
+            </>
           )}
         </main>
       </div>

@@ -1,0 +1,46 @@
+---
+import { Image } from "astro:assets";
+import SectionHeading from "@components/SectionHeading.astro";
+import { getBooklets } from "@libs/booklets";
+
+const SHOWN = 4;
+const booklets = (await getBooklets()).slice(0, SHOWN);
+---
+
+<div class="mx-auto grid h-full w-full max-w-7xl content-center gap-10 px-6 lg:px-10">
+  <div class="flex flex-wrap items-end justify-between gap-6">
+    <SectionHeading label="Booklet" title="Club magazine" />
+    <p class="text-base-content/80 max-w-xl text-sm leading-loose [word-break:auto-phrase]">
+      超不定期に発行される、幻の部誌です。
+    </p>
+  </div>
+
+  <ul class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+    {booklets.map((booklet) => (
+      <li>
+        <a href={booklet.href} class="group block">
+          <span class="hud cut block p-px" style="--cut: 14px">
+            <Image
+              src={booklet.cover}
+              alt={`${booklet.title} 表紙`}
+              class="block w-full"
+              loading="lazy"
+            />
+          </span>
+          <span class="group-hover:text-primary font-orbitron mt-3 block text-sm leading-snug transition-colors">
+            {booklet.title}
+          </span>
+          <time class="font-orbitron text-base-content/55 mt-1 block text-xs tracking-[0.12em]">
+            {booklet.date}
+          </time>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <div>
+    <a href="/booklet" class="hud-btn hud-btn-ghost cut">
+      すべて見る
+    </a>
+  </div>
+</div>

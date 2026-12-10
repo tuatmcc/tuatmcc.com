@@ -20,10 +20,10 @@ export type Post = { meta: PostMeta; body: string };
 /** The same, for code that only reads it. */
 export type PostData = Readonly<{ meta: Readonly<PostMeta>; body: string }>;
 
-type Entry = { key: string; value: string; lines: string[] };
+export type Entry = { key: string; value: string; lines: string[] };
 
 const KEY_LINE = /^([A-Za-z_][\w-]*):[ \t]*(.*)$/u;
-const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/u;
+export const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/u;
 
 export const emptyMeta = (): PostMeta => ({
   title: "",
@@ -35,7 +35,7 @@ export const emptyMeta = (): PostMeta => ({
   extra: [],
 });
 
-function splitEntries(lines: readonly string[]): Entry[] {
+export function splitEntries(lines: readonly string[]): Entry[] {
   const entries: Entry[] = [];
   for (const line of lines) {
     const match = KEY_LINE.exec(line);
@@ -52,7 +52,7 @@ function splitEntries(lines: readonly string[]): Entry[] {
   return entries;
 }
 
-function unquote(value: string): string {
+export function unquote(value: string): string {
   if (value.startsWith('"')) {
     try {
       const parsed: unknown = JSON.parse(value);
@@ -93,7 +93,7 @@ function splitFlow(inner: string): string[] {
 }
 
 /** A list written as `[a, b]` or as `- a` lines; undefined if it is neither. */
-function readList(entry: Entry): string[] | undefined {
+export function readList(entry: Entry): string[] | undefined {
   if (entry.value.startsWith("[") && entry.value.endsWith("]")) {
     return entry.lines.length === 1
       ? splitFlow(entry.value.slice(1, -1))
@@ -112,7 +112,7 @@ function readList(entry: Entry): string[] | undefined {
 }
 
 /** A one-line value; undefined for block scalars (`>` / `|`) and multi-line values. */
-function readScalar(entry: Entry): string | undefined {
+export function readScalar(entry: Entry): string | undefined {
   if (entry.lines.length > 1 || /^[>|]/u.test(entry.value)) return undefined;
   return unquote(entry.value);
 }
@@ -154,13 +154,13 @@ export function parsePost(text: string): Post {
 const PLAIN = /^[^\s\-?:,[\]{}#&*!|>'"%@`]([^:#]*[^\s:#])?$/u;
 const RESERVED = /^(true|false|null|yes|no|on|off|~|[-+]?\d[\d_.,eE+-]*)$/iu;
 
-function quoteIfNeeded(value: string): string {
+export function quoteIfNeeded(value: string): string {
   return PLAIN.test(value) && !RESERVED.test(value)
     ? value
     : JSON.stringify(value);
 }
 
-function flow(items: readonly string[]): string {
+export function flow(items: readonly string[]): string {
   return `[${items.map((item) => (/^[^\s,[\]'"]+$/u.test(item) && !RESERVED.test(item) ? item : JSON.stringify(item))).join(", ")}]`;
 }
 

@@ -1,6 +1,7 @@
 /** What the article editor does on GitHub, with the signed-in person's own token. */
 import { z } from "astro/zod";
 import { parsePost } from "./frontmatter";
+import { parseItem } from "./items";
 
 export const REPO = {
   owner: "tuatmcc",
@@ -59,47 +60,73 @@ const Tree = z.object({
   tree: z.array(z.object({ path: z.string(), type: z.string() })),
 });
 
-/** Article folder names, newest first (they start with the date). */
-export async function listPostSlugs(token: string): Promise<string[]> {
+/** The folders of the content repository the editor works in. */
+export type Dir = "posts" | "products" | "booklets";
+
+/** Folder names under one of them, newest first (articles start with their date). */
+export async function listSlugs(token: string, dir: Dir): Promise<string[]> {
+  const pattern = new RegExp(`^${dir}/([^/]+)/index\\.md$`, "u");
   const res = await request(
     token,
     `${REPO_PATH}/git/trees/${REPO.branch}?recursive=1`,
   );
   const { tree } = Tree.parse(await res.json());
   return tree
-    .map((entry) => /^posts\/([^/]+)\/index\.md$/u.exec(entry.path)?.[1])
+    .map((entry) => pattern.exec(entry.path)?.[1])
     .filter((slug): slug is string => slug !== undefined)
     .toSorted()
     .toReversed();
 }
 
-export async function fetchPostText(
+export async function fetchItemText(
   token: string,
+  dir: Dir,
   slug: string,
 ): Promise<string> {
   const res = await request(
     token,
-    `${REPO_PATH}/contents/posts/${encodeURIComponent(slug)}/index.md?ref=${REPO.branch}`,
+    `${REPO_PATH}/contents/${dir}/${encodeURIComponent(slug)}/index.md?ref=${REPO.branch}`,
     { headers: { Accept: "application/vnd.github.raw+json" } },
   );
   return res.text();
 }
 
-/** Titles for the list, read from the public copy so it costs no API calls. */
-export async function fetchTitle(slug: string): Promise<string> {
+export type PostSummary = {
+  title: string;
+  tags: readonly string[];
+  draft: boolean;
+};
+
+/** What the list needs from each entry, read from the public copy so it costs no API calls. */
+export async function fetchSummary(
+  dir: Dir,
+  slug: string,
+): Promise<PostSummary> {
+  const none = { title: "", tags: [], draft: false };
   try {
     const res = await fetch(
-      `${RAW}/posts/${encodeURIComponent(slug)}/index.md`,
+      `${RAW}/${dir}/${encodeURIComponent(slug)}/index.md`,
     );
-    return res.ok ? parsePost(await res.text()).meta.title : "";
+    if (!res.ok) return none;
+    const text = await res.text();
+    if (dir === "posts") {
+      const { meta } = parsePost(text);
+      return { title: meta.title, tags: meta.tags, draft: meta.draft };
+    }
+    const { values } = parseItem(text, dir);
+    return {
+      title: values.text.title ?? "",
+      tags: values.lists.tags ?? [],
+      draft: values.flags.draft ?? false,
+    };
   } catch {
-    return "";
+    return none;
   }
 }
 
-/** Where an image that sits next to an article can be seen before the site shows it. */
-export const rawUrl = (slug: string, file: string): string =>
-  `${RAW}/posts/${encodeURIComponent(slug)}/${encodeURIComponent(file)}`;
+/** Where an image that sits next to an entry can be seen before the site shows it. */
+export const rawUrl = (dir: Dir, slug: string, file: string): string =>
+  `${RAW}/${dir}/${encodeURIComponent(slug)}/${encodeURIComponent(file)}`;
 
 function toBase64(bytes: Readonly<Uint8Array>): string {
   let binary = "";

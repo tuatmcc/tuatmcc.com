@@ -6,18 +6,9 @@ import Navbar from "@components/Navbar.astro";
 import PageBackdrop from "@components/PageBackdrop.astro";
 import SectionHeading from "@components/SectionHeading.astro";
 import GlobalLayout from "@layouts/GlobalLayout.astro";
-import cover from "./mcc-magazine2026/img/cover.png";
+import { getBooklets } from "@libs/booklets";
 
-const booklets = [
-  {
-    href: "/booklet/mcc-magazine2026",
-    title: "MCC Magazine 2026",
-    date: "2026.12.31",
-    description:
-      "マイクロコンピュータークラブの部誌です。総勢8名による技術記事のごった煮になっています。",
-    cover,
-  },
-];
+const booklets = await getBooklets();
 ---
 
 <GlobalLayout title="Booklet | MCC">

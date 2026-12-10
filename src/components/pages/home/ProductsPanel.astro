@@ -1,0 +1,43 @@
+---
+import { getCollection } from "astro:content";
+import ProductCard from "@components/ProductCard.astro";
+import SectionHeading from "@components/SectionHeading.astro";
+
+const SHOWN = 3;
+
+const all = (
+  await getCollection("products", ({ data }) => !data.draft)
+).toSorted((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+// the ones marked for the home page first; if none are, the newest
+const marked = all.filter(({ data }) => data.featured);
+const shown = (marked.length > 0 ? marked : all).slice(0, SHOWN);
+---
+
+<div class="mx-auto grid h-full w-full max-w-7xl content-center gap-10 px-6 lg:px-10">
+  <div class="flex flex-wrap items-end justify-between gap-6">
+    <SectionHeading label="Products" title="Our products" />
+    <p class="text-base-content/80 max-w-xl text-sm leading-loose [word-break:auto-phrase]">
+      部員がつくったものと、部で運営しているものです。
+    </p>
+  </div>
+
+  <ul class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+    {shown.map(({ data }) => (
+      <li>
+        <ProductCard
+          title={data.title}
+          summary={data.summary}
+          image={data.image}
+          tags={data.tags}
+          links={data.links}
+        />
+      </li>
+    ))}
+  </ul>
+
+  <div>
+    <a href="/products" class="hud-btn hud-btn-ghost cut">
+      すべて見る
+    </a>
+  </div>
+</div>

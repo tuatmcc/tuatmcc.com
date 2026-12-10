@@ -3,6 +3,7 @@ import type { ChangeEvent, ClipboardEvent, DragEvent } from "react";
 import { serializePost } from "@libs/cms/frontmatter";
 import type { PostData } from "@libs/cms/frontmatter";
 import { commitFiles, rawUrl } from "@libs/cms/github";
+import { labelClass, TagPicker, Visibility } from "./fields";
 import { renderPreview } from "./preview";
 
 type Props = Readonly<{
@@ -11,6 +12,8 @@ type Props = Readonly<{
   slug: string | null;
   initial: PostData;
   taken: ReadonlySet<string>;
+  /** Every tag already used by an article, most used first. */
+  knownTags: readonly string[];
   onSaved: (slug: string, commitUrl: string) => void;
   onDirtyChange: (dirty: boolean) => void;
 }>;
@@ -34,6 +37,7 @@ export default function Editor({
   slug,
   initial,
   taken,
+  knownTags,
   onSaved,
   onDirtyChange,
 }: Props) {
@@ -41,8 +45,7 @@ export default function Editor({
   const [date, setDate] = useState(initial.meta.date);
   const [id, setId] = useState("");
   const [authors, setAuthors] = useState(initial.meta.authors.join(", "));
-  const [tags, setTags] = useState(initial.meta.tags.join(", "));
-  const [description, setDescription] = useState(initial.meta.description);
+  const [tags, setTags] = useState<readonly string[]>(initial.meta.tags);
   const [draft, setDraft] = useState(initial.meta.draft);
   const [body, setBody] = useState(initial.body);
   const [images, setImages] = useState<ReadonlyMap<string, Image>>(new Map());
@@ -56,8 +59,9 @@ export default function Editor({
     title,
     date,
     authors: splitList(authors),
-    tags: splitList(tags),
-    description,
+    tags,
+    // not edited here, but kept as it was
+    description: initial.meta.description,
     draft,
     extra: initial.meta.extra,
   };
@@ -79,7 +83,7 @@ export default function Editor({
       renderPreview(body, (src) => {
         const local = images.get(src);
         if (local !== undefined) return local.url;
-        return slug === null ? src : rawUrl(slug, src);
+        return slug === null ? src : rawUrl("posts", slug, src);
       }),
     [body, images, slug],
   );
@@ -232,9 +236,9 @@ export default function Editor({
             }}
           />
         </label>
-        <div className="grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <label className="grid gap-1">
-            <span className="text-base-content/70">公開日</span>
+            <span className={labelClass}>公開日</span>
             <input
               type="date"
               className="input input-bordered w-full"
@@ -246,9 +250,7 @@ export default function Editor({
           </label>
           {slug === null ? (
             <label className="grid gap-1">
-              <span className="text-base-content/70">
-                記事ID（URLになります）
-              </span>
+              <span className={labelClass}>記事ID（URLになります）</span>
               <input
                 className="input input-bordered w-full"
                 placeholder="my-first-post"
@@ -260,9 +262,7 @@ export default function Editor({
             </label>
           ) : null}
           <label className="grid gap-1">
-            <span className="text-base-content/70">
-              著者（GitHub のユーザー名）
-            </span>
+            <span className={labelClass}>著者（GitHub のユーザー名）</span>
             <input
               className="input input-bordered w-full"
               placeholder="ru322, Xia7an"
@@ -272,44 +272,9 @@ export default function Editor({
               }}
             />
           </label>
-          <label className="grid gap-1">
-            <span className="text-base-content/70">
-              タグ（news・blog など）
-            </span>
-            <input
-              className="input input-bordered w-full"
-              placeholder="blog"
-              value={tags}
-              onChange={(event) => {
-                setTags(event.target.value);
-              }}
-            />
-          </label>
         </div>
-        <div className="flex flex-wrap items-center gap-4 text-sm">
-          <label className="flex min-w-60 flex-1 items-center gap-2">
-            <span className="text-base-content/70 shrink-0">説明文</span>
-            <input
-              className="input input-bordered w-full"
-              placeholder="一覧に出る短い説明（なくても構いません）"
-              value={description}
-              onChange={(event) => {
-                setDescription(event.target.value);
-              }}
-            />
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              className="toggle toggle-primary"
-              checked={draft}
-              onChange={(event) => {
-                setDraft(event.target.checked);
-              }}
-            />
-            下書き（公開しない）
-          </label>
-        </div>
+        <TagPicker known={knownTags} selected={tags} onChange={setTags} />
+        <Visibility draft={draft} onChange={setDraft} />
       </div>
 
       <div className="border-base-content/15 flex flex-wrap items-center gap-1 border-b px-3 py-1.5">
@@ -404,7 +369,7 @@ export default function Editor({
           {error}
         </p>
         <span className="text-base-content/60 text-xs">
-          {draft ? "下書きとして保存します" : "保存するとすぐ公開されます"}
+          {draft ? "非公開で保存します" : "保存するとすぐ公開されます"}
         </span>
         <button
           type="submit"

@@ -1,0 +1,29 @@
+---
+export const prerender = true;
+
+import { getCollection } from "astro:content";
+import BookletDetail from "@components/BookletDetail.astro";
+import Navbar from "@components/Navbar.astro";
+import GlobalLayout from "@layouts/GlobalLayout.astro";
+
+export async function getStaticPaths() {
+  const booklets = await getCollection("booklets", ({ data }) => !data.draft);
+  return booklets.map((booklet) => ({
+    params: { id: booklet.id },
+    props: { booklet },
+  }));
+}
+
+const { data } = Astro.props.booklet;
+---
+
+<GlobalLayout title={`${data.title} | MCC`}>
+  <Navbar />
+  <BookletDetail
+    title={data.title}
+    description={data.description}
+    cover={data.cover}
+    info={data.info}
+    contents={data.contents}
+  />
+</GlobalLayout>

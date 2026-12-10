@@ -1,0 +1,46 @@
+---
+export const prerender = true;
+
+import { getCollection } from "astro:content";
+import Navbar from "@components/Navbar.astro";
+import PageBackdrop from "@components/PageBackdrop.astro";
+import ProductCard from "@components/ProductCard.astro";
+import SectionHeading from "@components/SectionHeading.astro";
+import GlobalLayout from "@layouts/GlobalLayout.astro";
+
+const products = (
+  await getCollection("products", ({ data }) => !data.draft)
+).toSorted((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+
+<GlobalLayout title="Products | MCC">
+  <Navbar />
+  <PageBackdrop>
+    <main class="mx-auto max-w-6xl px-6 pt-12 pb-24 lg:px-10 lg:pt-16">
+      <SectionHeading level="h1" label="Products" ja="作品" />
+      <p class="text-base-content/70 mt-6 text-sm">
+        部員がつくったものと、部で運営しているものです
+      </p>
+
+      {products.length === 0 ? (
+        <p class="text-base-content/60 mt-12 text-sm">
+          まだ載せているものはありません。
+        </p>
+      ) : (
+        <ul class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map(({ data }) => (
+            <li>
+              <ProductCard
+                title={data.title}
+                summary={data.summary}
+                image={data.image}
+                tags={data.tags}
+                links={data.links}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
+  </PageBackdrop>
+</GlobalLayout>

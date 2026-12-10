@@ -1,10 +1,8 @@
 ---
 export const prerender = true;
 
-import { Image } from "astro:assets";
+import BookletDetail from "@components/BookletDetail.astro";
 import Navbar from "@components/Navbar.astro";
-import PageBackdrop from "@components/PageBackdrop.astro";
-import SectionHeading from "@components/SectionHeading.astro";
 import GlobalLayout from "@layouts/GlobalLayout.astro";
 import cover from "./img/cover.png";
 
@@ -15,7 +13,7 @@ type Article = {
   readonly page: number;
 };
 
-const articles: readonly Article[] = [
+const contents: readonly Article[] = [
   {
     page: 6,
     title: "学祭用のミニロボットを学祭1週間前から作った話",
@@ -61,74 +59,27 @@ const articles: readonly Article[] = [
     author: "yufox",
   },
 ];
+
+const info = [
+  { term: "発行年月日", value: "2026年12月31日（C109 Day3）" },
+  {
+    term: "頒布スペース",
+    value: "木曜日 南地区 “ｍ”ブロック－17b (南１ホール)",
+  },
+  { term: "頒布価格", value: "未定" },
+  { term: "仕様", value: "JIS B5/40P" },
+];
 ---
 
 <GlobalLayout title="MCC Magazine 2026 | MCC">
   <Navbar />
-  <PageBackdrop>
-    <main class="mx-auto max-w-6xl px-6 pt-12 pb-24 lg:px-10 lg:pt-16">
-      <a
-        href="/booklet"
-        class="font-orbitron text-base-content/60 hover:text-primary text-xs tracking-[0.2em] uppercase transition-colors"
-      >
-        &larr; Booklet
-      </a>
-      <div class="mt-8">
-        <SectionHeading level="h1" label="MCC Magazine 2026" ja="目次" />
-      </div>
-
-      <section class="mt-12 flex flex-col gap-10 md:flex-row md:items-start">
-        <Image
-          src={cover}
-          alt="MCC Magazine 2026 表紙"
-          class="rule w-full shrink-0 border md:w-72"
-        />
-        <div class="min-w-0 flex-1">
-          <p class="leading-8">
-            マイクロコンピュータークラブの部誌です。
-            <br />
-            総勢8名による技術記事のごった煮です。
-          </p>
-          <dl class="rule mt-8 grid grid-cols-[auto_1fr] gap-x-8 border-t text-sm">
-            {[
-              ["発行年月日", "2026年12月31日（C109 Day3）"],
-              ["頒布スペース", "木曜日 南地区 “ｍ”ブロック－17b (南１ホール)"],
-              ["頒布価格", "未定"],
-              ["仕様", "JIS B5/40P"],
-            ].map(([term, value]) => (
-              <>
-                <dt class="rule text-base-content/60 border-b py-3 font-bold whitespace-nowrap">
-                  {term}
-                </dt>
-                <dd class="rule border-b py-3">{value}</dd>
-              </>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <ol class="rule mt-16 border-t">
-        {articles.map((article) => (
-          <li class="rule border-b">
-            <div class="grid grid-cols-[3rem_minmax(0,1fr)] gap-4 py-5 sm:grid-cols-[4rem_minmax(0,1fr)]">
-              <span class="font-orbitron text-primary text-right text-lg leading-7">
-                {String(article.page).padStart(2, "0")}
-              </span>
-              <div class="min-w-0">
-                <h2 class="leading-7 font-bold">{article.title}</h2>
-                {article.subtitle && (
-                  <p class="text-base-content/70 mt-1 text-sm">
-                    {article.subtitle}
-                  </p>
-                )}
-                <p class="text-base-content/55 mt-1 text-xs">
-                  {article.author}
-                </p>
-              </div>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </main>
-  </PageBackdrop>
+  <BookletDetail
+    title="MCC Magazine 2026"
+    description={
+      "マイクロコンピュータークラブの部誌です。\n総勢8名による技術記事のごった煮です。"
+    }
+    cover={cover}
+    info={info}
+    contents={contents}
+  />
 </GlobalLayout>

@@ -1,0 +1,19 @@
+---
+/** Products and Booklet: two separate sections, each its own screen. */
+import BookletPanel from "./BookletPanel.astro";
+import ProductsPanel from "./ProductsPanel.astro";
+
+export interface Props {
+  hasProducts: boolean;
+}
+const { hasProducts } = Astro.props;
+---
+
+{hasProducts && (
+  <section id="products" class="home-panel" aria-label="作品">
+    <ProductsPanel />
+  </section>
+)}
+<section id="booklet" class="home-panel" aria-label="部誌">
+  <BookletPanel />
+</section>

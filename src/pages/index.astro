@@ -6,15 +6,12 @@ import AboutPanel from "@components/pages/home/AboutPanel.astro";
 import ActivitiesPanel from "@components/pages/home/ActivitiesPanel.astro";
 import HeroPanel from "@components/pages/home/HeroPanel.astro";
 import ParticleStage from "@components/pages/home/ParticleStage.astro";
+import ShowcaseSections from "@components/pages/home/ShowcaseSections.astro";
 import RecruitPanel from "@components/pages/home/RecruitPanel.astro";
 import GlobalLayout from "../layouts/GlobalLayout.astro";
+import { getHomePanels } from "@libs/homePanels";
 
-const panels = [
-  { id: "top", label: "Top" },
-  { id: "about", label: "About" },
-  { id: "activities", label: "Activities" },
-  { id: "recruit", label: "Join us" },
-];
+const { hasProducts, panels } = await getHomePanels();
 ---
 
 <GlobalLayout title="MCC - マイクロコンピュータークラブ">
@@ -32,6 +29,7 @@ const panels = [
     <section id="activities" class="home-panel" aria-label="主な活動">
       <ActivitiesPanel />
     </section>
+    <ShowcaseSections hasProducts={hasProducts} />
     <section id="recruit" class="home-panel" aria-label="部員募集">
       <RecruitPanel />
     </section>
