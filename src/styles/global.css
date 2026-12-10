@@ -45,7 +45,7 @@
 @theme {
   --font-orbitron: var(--font-family-orbitron), sans-serif;
   --font-sans:
-    var(--font-family-zen), "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
 
   /* logo colours (src/assets/logo.svg) */
   --color-logo-cyan: #00ffff;
