@@ -78,9 +78,8 @@
   // sample the logo into points in its own 0..1 space, one per STEP × STEP logo pixels
   const SAMPLE = 128;
   const STEP = 2;
-  // a fingertip hides what it touches, so it pushes harder than a mouse, over the same range
   const MOUSE = { force: 0.08, r2: 3600 };
-  const FINGER = { force: 0.14, r2: 3600 };
+  const FINGER = MOUSE;
 
   function sampleLogo(): Point[] {
     const off = document.createElement("canvas");
