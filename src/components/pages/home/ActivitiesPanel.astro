@@ -27,6 +27,7 @@ type Row = {
 };
 
 const months = ["4", "5", "6", "7", "8", "9", "10", "11", "12", "1", "2", "3"];
+const LABELLED_MONTHS = new Set(["4", "6", "8", "10", "12", "2"]);
 const ALL_YEAR = { kind: "year", from: 0, to: 12 } as const;
 
 const rows: Row[] = [
@@ -144,7 +145,18 @@ const markStyle = (m: Mark) =>
                 {m.label && <em>{m.label}</em>}
               </span>
             ))}
-            <i class="year-now"></i>
+            {/* phones only: the scale above is hidden, so each row names every other month */}
+            {months.map((m, i) => LABELLED_MONTHS.has(m) && (
+              <span class="tick font-orbitron" style={`--m:${i}`}>
+                {m}
+                <small>月</small>
+              </span>
+            ))}
+            <i class="year-now">
+              {r === rows.length - 1 && (
+                <b class="now-label font-orbitron">NOW</b>
+              )}
+            </i>
           </div>
         </li>
       ))}
@@ -312,8 +324,19 @@ const markStyle = (m: Mark) =>
       opacity: 1;
     }
   }
-  /* ---------- phones: the scale is hidden, each row shows its timing in text */
+  /* ---------- phones: the scale on top is hidden. Each row names every other month
+     (4, 6, 8, 10, 12, 2) above its own track and states its timing in text */
+  .tick,
+  .now-label {
+    display: none;
+  }
   @media (max-width: 767px) {
+    /* the last row ends the blue line with its name, since the scale on top is hidden */
+    .year-now b.now-label {
+      display: block;
+      top: auto;
+      bottom: -1.3rem;
+    }
     .year-head {
       display: none;
     }
@@ -321,11 +344,29 @@ const markStyle = (m: Mark) =>
       grid-template-columns: 1fr;
       gap: 0.5rem;
     }
+    /* the top band is kept free for the quarter numbers, clear of the event labels */
     .year-track {
-      height: 2.25rem;
+      height: 3.6rem;
     }
     .mark em {
       font-size: 0.65rem;
+    }
+    .tick {
+      display: block;
+      position: absolute;
+      top: 0;
+      /* centred on its month divider, not beside it */
+      left: calc(var(--m) * var(--month));
+      translate: -50% 0;
+      font-size: 0.6rem;
+      line-height: 1;
+      white-space: nowrap;
+      color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+    }
+    .tick small {
+      margin-left: 0.1em;
+      font-family: var(--font-sans);
+      font-size: 0.5rem;
     }
   }
 </style>
