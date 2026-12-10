@@ -134,6 +134,10 @@
   const canvas = must<HTMLCanvasElement>("#particle-stage");
   const field = must<HTMLElement>("#dot-field");
   const recruit = must<HTMLElement>("#recruit");
+  const activities = must<HTMLElement>("#activities");
+  // how much the grid dims while the Activities calendar is on screen (0 = not at all)
+  const ACTIVITIES_DIM = 0.6;
+  let gridOpacity = "";
   const ctx = canvas.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const points = sampleLogo();
@@ -236,6 +240,15 @@
     const quiet = view.mobile
       ? 0
       : Math.min(1, Math.max(0, (view.h * 0.8 - top) / (view.h * 0.4)));
+    // the grid fades back behind the calendar, by how much of the screen it covers
+    const a = activities.getBoundingClientRect();
+    const covered =
+      Math.max(0, Math.min(a.bottom, view.h) - Math.max(a.top, 0)) / view.h;
+    const opacity = (1 - ACTIVITIES_DIM * covered).toFixed(2);
+    if (opacity !== gridOpacity) {
+      gridOpacity = opacity;
+      field.style.opacity = opacity;
+    }
     const s = dotSize();
     ctx.globalAlpha = fade * (1 - quiet);
     for (const p of particles) {

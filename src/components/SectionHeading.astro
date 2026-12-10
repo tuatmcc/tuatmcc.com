@@ -5,23 +5,17 @@
  * English heading for assistive tech and sits under the big label.
  */
 export interface Props {
-  index?: string;
   label: string;
   title?: string;
   ja?: string;
   level?: "h1" | "h2";
 }
-const { index, label, title, ja, level = "h2" } = Astro.props;
+const { label, title, ja, level = "h2" } = Astro.props;
 const Tag = level;
 ---
 
 <header class="section-heading">
-  {index && (
-    <p class="font-orbitron text-base-content/50 text-xs tracking-[0.3em]">
-      {index}
-    </p>
-  )}
-  <Tag class="font-orbitron text-primary mt-2 text-[clamp(3rem,6vw,5.5rem)] leading-none font-normal tracking-[0.01em]">
+  <Tag class="font-orbitron text-primary text-[clamp(3rem,6vw,5.5rem)] leading-none font-normal tracking-[0.01em]">
     {label}
     {title && <span class="sr-only"> — {title}</span>}
   </Tag>
