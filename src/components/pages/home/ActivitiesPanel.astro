@@ -1,0 +1,405 @@
+---
+import SectionHeading from "@components/SectionHeading.astro";
+
+/**
+ * A year at MCC, April to March.
+ * Positions are in months counted from the start of April, and may be fractional:
+ * 0 = start of April, 5 = start of September, 11.5 = mid-March, 12 = end of March.
+ *  - event: a single date or short trip, drawn at `at` (diamond)
+ *  - span:  a period that is the activity itself, `from`–`to` (solid bar)
+ *  - prep:  preparation before the main work, `from`–`to` (paler filled bar)
+ *  - year:  runs all year (thin line)
+ */
+type Mark =
+  | { kind: "event"; at: number; label?: string }
+  | {
+      kind: "span" | "prep" | "year";
+      from: number;
+      to: number;
+      label?: string;
+    };
+type Row = {
+  title: string;
+  when: string;
+  description: string;
+  marks: Mark[];
+  href?: string;
+};
+
+const months = ["4", "5", "6", "7", "8", "9", "10", "11", "12", "1", "2", "3"];
+const LABELLED_MONTHS = new Set(["4", "6", "8", "10", "12", "2"]);
+const ALL_YEAR = { kind: "year", from: 0, to: 12 } as const;
+
+const rows: Row[] = [
+  {
+    title: "新歓LT会",
+    when: "4月",
+    description:
+      "新入生向けのLT会（5分ほどの短い発表会）。部員がつくったものや好きな技術を紹介します。",
+    marks: [{ kind: "event", at: 0.5, label: "新歓" }],
+  },
+  {
+    title: "合宿",
+    when: "9月頭・3月半ば",
+    description:
+      "2泊3日で、ハッカソン（チームで短期間に作品をつくるイベント）や競プロの部内コンテストを行います。",
+    marks: [
+      { kind: "event", at: 5.1, label: "夏合宿" },
+      { kind: "event", at: 11.5, label: "春合宿" },
+    ],
+  },
+  {
+    title: "学祭ゲーム制作",
+    when: "7月末〜11月半ば",
+    description:
+      "Unityなどを使ってチームでゲームをつくり、農工祭で展示します。",
+    marks: [
+      { kind: "span", from: 3.8, to: 7.5 },
+      { kind: "event", at: 7.5, label: "農工祭" },
+    ],
+  },
+  {
+    title: "講習会",
+    when: "4月〜10月頃",
+    description:
+      "Unity・Git・Webなどの部内講習会。資料はWorkshopsで公開しています。",
+    marks: [{ kind: "span", from: 0, to: 7 }],
+    href: "/workshops",
+  },
+  {
+    title: "競プロ・CTF",
+    when: "通年",
+    description:
+      "オンラインコンテストやICPC（大学対抗のプログラミングコンテスト）、CTF（セキュリティの知識を競う大会）に参加しています。",
+    marks: [ALL_YEAR],
+  },
+  {
+    title: "技術交流LT会",
+    when: "通年",
+    description: "他大学と合同でLT会を開いています。",
+    marks: [ALL_YEAR],
+  },
+];
+
+const markStyle = (m: Mark) =>
+  m.kind === "event"
+    ? `--from:${m.at};--to:${m.at}`
+    : `--from:${m.from};--to:${m.to}`;
+---
+
+<div class="mx-auto grid h-full w-full max-w-7xl content-center gap-10 px-6 lg:px-10">
+  <div class="flex flex-wrap items-end justify-between gap-6">
+    <SectionHeading label="Activities" title="Major Activities" />
+    {/* each sentence on its own line, and phrases kept whole if one still wraps */}
+    <p class="text-base-content/80 max-w-xl text-sm leading-loose [word-break:auto-phrase]">
+      <span class="inline-block">参加必須の活動はありません。</span>
+      <span class="inline-block">
+        興味のあるものに参加し、やりたい活動があれば自分で立ち上げることもできます。
+      </span>
+    </p>
+  </div>
+
+  <div class="year" id="year">
+    {/* month scale (desktop) */}
+    <div class="year-head" aria-hidden="true">
+      <span></span>
+      <div class="year-scale">
+        {months.map((m, i) => (
+          <span class="font-orbitron" style={`--m:${i}`}>
+            {m}
+            <small>月</small>
+          </span>
+        ))}
+        <i class="year-now">
+          <b class="font-orbitron">NOW</b>
+        </i>
+      </div>
+    </div>
+
+    <ol class="year-rows">
+      {rows.map(({ title, when, description, marks, href }, r) => (
+        <li class="year-row" style={`--r:${r}`}>
+          <div class="year-info">
+            <h3 class="flex items-baseline gap-3 text-lg font-bold tracking-[0.08em]">
+              {href ? (
+                <a
+                  href={href}
+                  class="hover:text-primary underline-offset-4 hover:underline"
+                >
+                  {title}
+                </a>
+              ) : (
+                title
+              )}
+              <span class="text-primary text-xs font-bold tracking-[0.1em]">
+                {when}
+              </span>
+            </h3>
+            <p class="text-base-content/70 mt-1 text-sm leading-relaxed">
+              {description}
+            </p>
+          </div>
+          <div class="year-track" aria-hidden="true">
+            {marks.map((m) => (
+              <span class={`mark mark-${m.kind}`} style={markStyle(m)}>
+                {m.label && <em>{m.label}</em>}
+              </span>
+            ))}
+            {/* phones only: the scale above is hidden, so each row names every other month */}
+            {months.map((m, i) => LABELLED_MONTHS.has(m) && (
+              <span class="tick font-orbitron" style={`--m:${i}`}>
+                {m}
+                <small>月</small>
+              </span>
+            ))}
+            <i class="year-now">
+              {r === rows.length - 1 && (
+                <b class="now-label font-orbitron">NOW</b>
+              )}
+            </i>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<style>
+  .year {
+    --info: minmax(15rem, 22rem);
+    --line: color-mix(in oklab, var(--color-base-content) 14%, transparent);
+    --month: calc(100% / 12);
+  }
+
+  /* ---------- month scale */
+  .year-head,
+  .year-row {
+    display: grid;
+    grid-template-columns: var(--info) 1fr;
+    gap: 2rem;
+  }
+  .year-head {
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .year-scale {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+  }
+  .year-scale span {
+    font-size: 0.85rem;
+    color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  }
+  .year-scale small {
+    margin-left: 0.1em;
+    font-family: var(--font-sans);
+    font-size: 0.65rem;
+  }
+
+  /* ---------- rows */
+  .year-row {
+    align-items: center;
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .year-track {
+    position: relative;
+    height: 2.75rem;
+    /* one rule per month, a little stronger than the row dividers */
+    background-image: linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-base-content) 26%, transparent) 2px,
+      transparent 2px
+    );
+    background-size: var(--month) 100%;
+  }
+
+  /* ---------- marks */
+  .mark {
+    position: absolute;
+    left: calc(var(--from) * var(--month));
+    width: calc((var(--to) - var(--from)) * var(--month));
+    bottom: 0.9rem;
+    height: 0.5rem;
+    transform-origin: left center;
+  }
+  .mark em {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 0.35rem);
+    font-style: normal;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  /* every period (a run of workshops, game making) is the same filled bar,
+     with its label in primary */
+  .mark-span::before,
+  .mark-prep::before {
+    /* the bar itself; on a pseudo element so the 45° cut doesn't clip the label */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-primary);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.5rem) 100%, 0 100%);
+  }
+  .mark-span em,
+  .mark-prep em {
+    color: var(--color-primary);
+  }
+  /* preparation (requirements before development) is the same bar, paler */
+  .mark-prep::before {
+    opacity: 0.45;
+  }
+  .mark-event::before {
+    /* a diamond on its date: the same 45° as the logo */
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 0.8rem;
+    height: 0.8rem;
+    background: var(--color-primary);
+    translate: -50% -50%;
+    rotate: 45deg;
+  }
+  .mark-event em {
+    translate: -50% 0;
+    color: var(--color-primary);
+  }
+  .mark-year {
+    height: 0;
+    bottom: 1.15rem;
+    border-top: 2px solid
+      color-mix(in oklab, var(--color-primary) 55%, transparent);
+  }
+
+  /* ---------- this month (set by the script) */
+  .year-now {
+    display: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--now) * var(--month));
+    width: 1px;
+    background: var(--color-secondary);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  .year[style*="--now"] .year-now {
+    display: block;
+  }
+  .year-head .year-now {
+    top: auto;
+    bottom: -0.8rem;
+    height: 0.55rem;
+  }
+  .year-now b {
+    position: absolute;
+    top: -2.3rem;
+    left: 50%;
+    translate: -50% 0;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--color-secondary);
+  }
+
+  /* ---------- entrance: bars draw from left to right, row by row */
+  @media (prefers-reduced-motion: no-preference) {
+    .mark {
+      scale: 0 1;
+      transition: scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1)
+        calc(0.2s + var(--r) * 0.08s + var(--from) * 0.03s);
+    }
+    .mark-event {
+      scale: 1;
+      opacity: 0;
+      transition: opacity 0.4s ease
+        calc(0.4s + var(--r) * 0.08s + var(--from) * 0.03s);
+    }
+    :global([data-active]) .mark {
+      scale: 1 1;
+      opacity: 1;
+    }
+  }
+  /* ---------- phones: the scale on top is hidden. Each row names every other month
+     (4, 6, 8, 10, 12, 2) above its own track and states its timing in text */
+  .tick,
+  .now-label {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    /* the last row ends the blue line with its name, since the scale on top is hidden */
+    .year-now b.now-label {
+      display: block;
+      top: auto;
+      bottom: -1.3rem;
+    }
+    .year-head {
+      display: none;
+    }
+    .year-row {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+    /* the top band is kept free for the month numbers, clear of the event labels;
+       the month rules and the NOW line start below it so they don't cross the numbers */
+    /* every other month rule (the ones that carry a number) starts below the number;
+       the rules between them run the full height. Both repeat every two months. */
+    .year-track {
+      --rule: color-mix(in oklab, var(--color-base-content) 26%, transparent);
+      height: 3.6rem;
+      background-image:
+        linear-gradient(to right, var(--rule) 2px, transparent 2px),
+        linear-gradient(
+          to right,
+          transparent 50%,
+          var(--rule) 50% calc(50% + 2px),
+          transparent calc(50% + 2px)
+        );
+      background-size:
+        calc(var(--month) * 2) calc(100% - 1.1rem),
+        calc(var(--month) * 2) 100%;
+      background-position:
+        0 100%,
+        0 0;
+      background-repeat: repeat-x;
+    }
+    .year-track .year-now {
+      top: 1.1rem;
+    }
+    .mark em {
+      font-size: 0.65rem;
+    }
+    .tick {
+      display: block;
+      position: absolute;
+      top: 0;
+      /* centred on its month divider, not beside it */
+      left: calc(var(--m) * var(--month));
+      translate: -50% 0;
+      font-size: 0.6rem;
+      line-height: 1;
+      white-space: nowrap;
+      color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+    }
+    .tick small {
+      margin-left: 0.1em;
+      font-family: var(--font-sans);
+      font-size: 0.5rem;
+    }
+  }
+</style>
+
+<script>
+  // mark today on the calendar, in months from the start of April
+  const year = document.querySelector<HTMLElement>("#year");
+  if (year) {
+    const d = new Date();
+    const days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    const now = ((d.getMonth() + 9) % 12) + (d.getDate() - 1) / days;
+    year.style.setProperty("--now", now.toFixed(3));
+  }
+</script>

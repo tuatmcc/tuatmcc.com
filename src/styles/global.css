@@ -44,6 +44,13 @@
 
 @theme {
   --font-orbitron: var(--font-family-orbitron), sans-serif;
+  --font-sans:
+    "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+
+  /* logo colours (src/assets/logo.svg) */
+  --color-logo-cyan: #00ffff;
+  --color-logo-sky: #0099ff;
+  --color-logo-blue: #0000ff;
   --shadow-bloom: 0 0 4px var(--color-secondary);
   --drop-shadow-bloom: 0 0 4px var(--color-secondary);
   --text-shadow-bloom: 0 0 4px var(--tw-text-shadow-color);
@@ -55,24 +62,184 @@
 }
 
 @layer base {
-  .bg-matrix {
-    background-image: url("../assets/decorations/pattern_matrix.svg");
-    background-repeat: repeat;
-  }
-
-  .font-outline {
-    -webkit-text-stroke: 1px var(--color-gray-300);
-  }
-
   .dark {
     --color-divider: var(--color-gray-600);
+  }
 
-    .font-outline {
-      -webkit-text-stroke: 1px var(--color-gray-700);
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
     }
   }
 
   .expressive-code {
     margin-block: 1.25em;
+  }
+
+  body {
+    font-size: 1rem;
+    line-height: 1.85;
+    letter-spacing: 0.02em;
+    font-feature-settings: "palt" 0;
+  }
+}
+
+/*
+ * Shape language — one rule for the whole site:
+ * corners are cut at 45°, lines are 1px, the accent is the primary blue.
+ * --cut sets the size of the cut (default 12px).
+ */
+@layer components {
+  /* bottom-right corner cut */
+  .cut {
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - var(--cut, 12px)),
+      calc(100% - var(--cut, 12px)) 100%,
+      0 100%
+    );
+  }
+  /* top-left + bottom-right corners cut */
+  .cut-2 {
+    clip-path: polygon(
+      var(--cut, 12px) 0,
+      100% 0,
+      100% calc(100% - var(--cut, 12px)),
+      calc(100% - var(--cut, 12px)) 100%,
+      0 100%,
+      0 var(--cut, 12px)
+    );
+  }
+
+  /* framed panel: 1px line that follows the cut corners */
+  .hud {
+    --hud-line: color-mix(in oklab, var(--color-base-content) 22%, transparent);
+    --hud-bg: var(--color-base-100);
+    position: relative;
+    isolation: isolate;
+    background: var(--hud-line);
+  }
+  .hud::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    background: var(--hud-bg);
+    clip-path: inherit;
+  }
+  .hud:is(a, button):hover,
+  .hud.is-active {
+    --hud-line: var(--color-primary);
+  }
+
+  /* the one button style */
+  .hud-btn {
+    --cut: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 3rem;
+    padding-inline: 1.5rem 1.75rem;
+    font-family: var(--font-orbitron);
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    color: var(--color-primary-content);
+    background: var(--color-primary);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .hud-btn:hover {
+    background: color-mix(in oklab, var(--color-primary) 82%, white);
+  }
+  .hud-btn-ghost {
+    color: var(--color-base-content);
+    background: color-mix(in oklab, var(--color-base-content) 22%, transparent);
+    position: relative;
+    isolation: isolate;
+  }
+  .hud-btn-ghost::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    background: var(--color-base-100);
+    clip-path: inherit;
+  }
+  .hud-btn-ghost:hover {
+    color: var(--color-primary);
+    background: var(--color-primary);
+  }
+
+  /* small label above headings: "01 / ABOUT" with a 45° tick */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-orbitron);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background: currentColor;
+  }
+
+  /* reading pages: a flat page colour, with the text on a lighter .panel */
+  .page-plain {
+    background: var(--color-gray-200);
+  }
+  .dark .page-plain {
+    background: var(--color-gray-950);
+  }
+  .panel {
+    background: var(--color-base-100);
+    border: 1px solid
+      color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  }
+
+  /* hairline used between rows of a list */
+  .rule {
+    border-color: color-mix(
+      in oklab,
+      var(--color-base-content) 16%,
+      transparent
+    );
+  }
+
+  /* headings inside rendered markdown: a hairline with a short primary segment */
+  .article-prose :is(h1, h2, h3, h4) {
+    scroll-margin-top: calc(var(--spacing-navbar) + 1.5rem);
+  }
+  .article-prose :is(h1, h2) {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid
+      color-mix(in oklab, var(--color-base-content) 18%, transparent);
+    background: linear-gradient(var(--color-primary), var(--color-primary)) left
+      bottom / 2.5rem 2px no-repeat border-box;
+  }
+  .article-prose h1 {
+    font-size: 1.6em;
+  }
+  .article-prose h3 {
+    position: relative;
+    padding-left: 0.9em;
+  }
+  .article-prose h3::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 0.4em;
+    height: 0.4em;
+    background: var(--color-primary);
   }
 }

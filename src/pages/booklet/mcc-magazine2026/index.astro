@@ -3,7 +3,8 @@ export const prerender = true;
 
 import { Image } from "astro:assets";
 import Navbar from "@components/Navbar.astro";
-import PostsBackdrop from "@components/pages/posts/PostsBackdrop.astro";
+import PageBackdrop from "@components/PageBackdrop.astro";
+import SectionHeading from "@components/SectionHeading.astro";
 import GlobalLayout from "@layouts/GlobalLayout.astro";
 import cover from "./img/cover.png";
 
@@ -64,61 +65,70 @@ const articles: readonly Article[] = [
 
 <GlobalLayout title="MCC Magazine 2026 | MCC">
   <Navbar />
-  <PostsBackdrop watermark="MCC MAGAZINE 2026">
-    <main class="mx-auto max-w-4xl px-4 py-8">
-      <header class="border-divider border-b pb-8">
-        <a href="/booklet" class="text-sm text-gray-500 hover:underline">
-          &larr; Booklet
-        </a>
-        <p class="font-orbitron text-primary mt-6 text-sm tracking-wider">
-          MCC MAGAZINE 2026
-        </p>
-        <h1 class="font-orbitron mt-2 text-4xl font-medium">目次</h1>
-      </header>
+  <PageBackdrop>
+    <main class="mx-auto max-w-6xl px-6 pt-12 pb-24 lg:px-10 lg:pt-16">
+      <a
+        href="/booklet"
+        class="font-orbitron text-base-content/60 hover:text-primary text-xs tracking-[0.2em] uppercase transition-colors"
+      >
+        &larr; Booklet
+      </a>
+      <div class="mt-8">
+        <SectionHeading level="h1" label="MCC Magazine 2026" ja="目次" />
+      </div>
 
-      <section class="mt-8 flex flex-col gap-8 md:flex-row md:items-start">
+      <section class="mt-12 flex flex-col gap-10 md:flex-row md:items-start">
         <Image
           src={cover}
           alt="MCC Magazine 2026 表紙"
-          class="border-divider w-full shrink-0 border shadow-lg md:w-72"
+          class="rule w-full shrink-0 border md:w-72"
         />
         <div class="min-w-0 flex-1">
-          <p class="leading-7">
+          <p class="leading-8">
             マイクロコンピュータークラブの部誌です。
             <br />
             総勢8名による技術記事のごった煮です。
           </p>
-          <dl class="border-divider mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 border-t pt-6 text-sm">
-            <dt class="font-semibold whitespace-nowrap">発行年月日</dt>
-            <dd>2026年12月31日（C109 Day3）</dd>
-            <dt class="font-semibold whitespace-nowrap">頒布スペース</dt>
-            <dd>木曜日 南地区 “ｍ”ブロック－17b (南１ホール)</dd>
-            <dt class="font-semibold whitespace-nowrap">頒布価格</dt>
-            <dd>未定</dd>
-            <dt class="font-semibold whitespace-nowrap">仕様</dt>
-            <dd>JIS B5/40P</dd>
+          <dl class="rule mt-8 grid grid-cols-[auto_1fr] gap-x-8 border-t text-sm">
+            {[
+              ["発行年月日", "2026年12月31日（C109 Day3）"],
+              ["頒布スペース", "木曜日 南地区 “ｍ”ブロック－17b (南１ホール)"],
+              ["頒布価格", "未定"],
+              ["仕様", "JIS B5/40P"],
+            ].map(([term, value]) => (
+              <>
+                <dt class="rule text-base-content/60 border-b py-3 font-bold whitespace-nowrap">
+                  {term}
+                </dt>
+                <dd class="rule border-b py-3">{value}</dd>
+              </>
+            ))}
           </dl>
         </div>
       </section>
 
-      <ol class="mt-12">
+      <ol class="rule mt-16 border-t">
         {articles.map((article) => (
-          <li class="border-divider border-b">
-            <div class="flex items-start gap-4 py-5">
-              <span class="font-orbitron text-primary w-10 shrink-0 text-right text-lg leading-7">
-                {article.page}
+          <li class="rule border-b">
+            <div class="grid grid-cols-[3rem_minmax(0,1fr)] gap-4 py-5 sm:grid-cols-[4rem_minmax(0,1fr)]">
+              <span class="font-orbitron text-primary text-right text-lg leading-7">
+                {String(article.page).padStart(2, "0")}
               </span>
-              <div class="min-w-0 flex-1">
-                <h2 class="leading-7 font-semibold">{article.title}</h2>
+              <div class="min-w-0">
+                <h2 class="leading-7 font-bold">{article.title}</h2>
                 {article.subtitle && (
-                  <p class="mt-1 text-sm text-gray-500">{article.subtitle}</p>
+                  <p class="text-base-content/70 mt-1 text-sm">
+                    {article.subtitle}
+                  </p>
                 )}
-                <p class="mt-1 text-xs text-gray-500">{article.author}</p>
+                <p class="text-base-content/55 mt-1 text-xs">
+                  {article.author}
+                </p>
               </div>
             </div>
           </li>
         ))}
       </ol>
     </main>
-  </PostsBackdrop>
+  </PageBackdrop>
 </GlobalLayout>

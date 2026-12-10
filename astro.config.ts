@@ -34,7 +34,7 @@ export default defineConfig({
     {
       provider: fontProviders.google(),
       name: "Orbitron",
-      weights: ["500", "700"],
+      weights: ["400", "500", "700"],
       cssVariable: "--font-family-orbitron",
     },
   ],

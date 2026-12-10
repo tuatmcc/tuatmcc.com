@@ -1,27 +1,171 @@
 ---
 export const prerender = true;
-import backgroundPattern from "@assets/decorations/pattern_matrix.svg";
 import Footer from "@components/Footer.astro";
-import FirstSection from "@components/pages/home/FirstSection.astro";
-import ForthSection from "@components/pages/home/ForthSection.astro";
-import SecondSection from "@components/pages/home/SecondSection.astro";
-import ThirdSection from "@components/pages/home/ThirdSection.astro";
+import Navbar from "@components/Navbar.astro";
+import AboutPanel from "@components/pages/home/AboutPanel.astro";
+import ActivitiesPanel from "@components/pages/home/ActivitiesPanel.astro";
+import HeroPanel from "@components/pages/home/HeroPanel.astro";
+import ParticleStage from "@components/pages/home/ParticleStage.astro";
+import RecruitPanel from "@components/pages/home/RecruitPanel.astro";
 import GlobalLayout from "../layouts/GlobalLayout.astro";
+
+const panels = [
+  { id: "top", label: "Top" },
+  { id: "about", label: "About" },
+  { id: "activities", label: "Activities" },
+  { id: "recruit", label: "Join us" },
+];
 ---
 
 <GlobalLayout title="MCC - マイクロコンピュータークラブ">
-  <main class="relative grid gap-16">
-    <FirstSection />
-    <SecondSection />
-    <ThirdSection />
-    <ForthSection />
-    <Footer />
+  <Navbar overlay />
+
+  <ParticleStage />
+
+  <main id="home">
+    <section id="top" class="home-panel" aria-label="トップ">
+      <HeroPanel />
+    </section>
+    <section id="about" class="home-panel" aria-label="MCCについて">
+      <AboutPanel />
+    </section>
+    <section id="activities" class="home-panel" aria-label="主な活動">
+      <ActivitiesPanel />
+    </section>
+    <section id="recruit" class="home-panel" aria-label="部員募集">
+      <RecruitPanel />
+    </section>
   </main>
+
+  <nav class="home-index" aria-label="セクション">
+    <ol>
+      {panels.map(({ id, label }, i) => (
+        <li>
+          <a href={`#${id}`}>
+            <span class="font-orbitron num">{String(i).padStart(2, "0")}</span>
+            <span class="font-orbitron name">{label}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
+  <Footer />
 </GlobalLayout>
 
-<style define:vars={{ background: `url(${backgroundPattern.src})` }}>
-  main {
-    background-image: var(--background);
-    background-repeat: repeat;
+<style is:global>
+  .home-panel {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    /* the column never grows past the screen, whatever a panel's text would like */
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: calc(var(--spacing-navbar) + 2rem) 4rem;
+  }
+
+  /* ---------- section index (right edge, desktop only) */
+  .home-index {
+    position: fixed;
+    right: 1.5rem;
+    top: 50%;
+    translate: 0 -50%;
+    z-index: 20;
+    display: none;
+  }
+  /* only where it clears the 80rem content column */
+  @media (min-width: 1600px) {
+    .home-index {
+      display: block;
+    }
+  }
+  .home-index ol {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .home-index a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+  }
+  /* fixed width so "00".."03" line up whatever the glyph widths */
+  .home-index .num {
+    width: 1.75em;
+    text-align: right;
+  }
+  /* hidden names take no room, so every inactive row ends at the same place */
+  .home-index .name {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+    transition:
+      max-width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.2s;
+  }
+  .home-index a::after {
+    content: "";
+    width: 1.25rem;
+    height: 1px;
+    background: currentColor;
+    transition: width 0.2s;
+  }
+  .home-index a:hover .name,
+  .home-index a[aria-current] .name {
+    max-width: 12em;
+    opacity: 1;
+  }
+  .home-index a[aria-current] {
+    color: var(--color-primary);
+  }
+  .home-index a[aria-current]::after {
+    width: 2.5rem;
   }
 </style>
+
+<script>
+  const panels = [...document.querySelectorAll<HTMLElement>(".home-panel")];
+  const links = [
+    ...document.querySelectorAll<HTMLAnchorElement>(".home-index a"),
+  ];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // reveal: a panel plays its entrance once, when it first comes into view
+  if (reduce) {
+    panels.forEach((p) => (p.dataset.active = ""));
+  } else {
+    const reveal = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          (e.target as HTMLElement).dataset.active = "";
+          reveal.unobserve(e.target);
+        }
+      },
+      { threshold: 0.25 },
+    );
+    panels.forEach((p) => reveal.observe(p));
+  }
+
+  // scroll spy: the panel crossing the middle of the screen is the current one
+  const spy = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const hash = `#${e.target.id}`;
+        links.forEach((a) =>
+          a.hash === hash
+            ? a.setAttribute("aria-current", "true")
+            : a.removeAttribute("aria-current"),
+        );
+      }
+    },
+    { rootMargin: "-50% 0px -50% 0px" },
+  );
+  panels.forEach((p) => spy.observe(p));
+</script>

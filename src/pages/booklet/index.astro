@@ -3,7 +3,8 @@ export const prerender = true;
 
 import { Image } from "astro:assets";
 import Navbar from "@components/Navbar.astro";
-import PostsBackdrop from "@components/pages/posts/PostsBackdrop.astro";
+import PageBackdrop from "@components/PageBackdrop.astro";
+import SectionHeading from "@components/SectionHeading.astro";
 import GlobalLayout from "@layouts/GlobalLayout.astro";
 import cover from "./mcc-magazine2026/img/cover.png";
 
@@ -11,7 +12,7 @@ const booklets = [
   {
     href: "/booklet/mcc-magazine2026",
     title: "MCC Magazine 2026",
-    date: "2026年12月31日",
+    date: "2026.12.31",
     description:
       "マイクロコンピュータークラブの部誌です。総勢8名による技術記事のごった煮になっています。",
     cover,
@@ -21,36 +22,52 @@ const booklets = [
 
 <GlobalLayout title="Booklet | MCC">
   <Navbar />
-  <PostsBackdrop watermark="BOOKLET">
-    <main class="mx-auto max-w-4xl px-4 py-8">
-      <header class="border-divider border-b pb-8">
-        <p class="font-orbitron text-primary text-sm tracking-wider">MCC</p>
-        <h1 class="font-orbitron mt-2 text-4xl font-medium">Booklet</h1>
-        <p class="mt-3 text-sm text-gray-500">超不定期に発行される幻の部誌</p>
-      </header>
+  <PageBackdrop>
+    <main class="mx-auto max-w-6xl px-6 pt-12 pb-24 lg:px-10 lg:pt-16">
+      <SectionHeading level="h1" label="Booklet" ja="部誌" />
+      <p class="text-base-content/70 mt-6 text-sm">
+        超不定期に発行される幻の部誌
+      </p>
 
-      <ul class="mt-8 flex flex-col gap-8">
+      <ul class="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-10">
         {booklets.map((booklet) => (
           <li>
-            <a
-              href={booklet.href}
-              class="group flex flex-col gap-6 sm:flex-row sm:items-start"
-            >
-              <Image
-                src={booklet.cover}
-                alt={`${booklet.title} 表紙`}
-                class="border-divider w-32 shrink-0 border shadow-lg sm:w-40"
-              />
-              <div class="min-w-0">
-                <h2 class="text-2xl font-semibold group-hover:underline">
-                  {booklet.title}
-                </h2>
-                <p class="mt-2 text-sm text-gray-500">{booklet.date} 発行</p>
-              </div>
+            <a href={booklet.href} class="group block">
+              <span class="cover hud block p-px">
+                <Image
+                  src={booklet.cover}
+                  alt={`${booklet.title} 表紙`}
+                  class="block w-full transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              </span>
+              <span class="font-orbitron group-hover:text-primary mt-4 block leading-snug transition-colors">
+                {booklet.title}
+              </span>
+              <time class="font-orbitron text-base-content/55 mt-1 block text-xs tracking-[0.12em]">
+                {booklet.date}
+              </time>
             </a>
           </li>
         ))}
       </ul>
     </main>
-  </PostsBackdrop>
+  </PageBackdrop>
 </GlobalLayout>
+
+<style>
+  /* the hairline frame turns primary on hover, like the other HUD parts */
+  .cover {
+    --cut: 14px;
+    overflow: hidden;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%
+    );
+  }
+  a:hover .cover {
+    --hud-line: var(--color-primary);
+  }
+</style>

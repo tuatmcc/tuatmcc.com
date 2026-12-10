@@ -1,0 +1,21 @@
+---
+/**
+ * Page body for pages other than home (the dot field is home's alone).
+ * `plain` gives reading pages a flat page colour, with their text on a
+ * lighter .panel.
+ */
+export interface Props {
+  plain?: boolean;
+}
+
+const { plain = false } = Astro.props;
+---
+
+<div
+  class:list={[
+    "relative min-h-[calc(100dvh-var(--spacing-navbar))]",
+    plain && "page-plain",
+  ]}
+>
+  <slot />
+</div>

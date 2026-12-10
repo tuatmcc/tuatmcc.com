@@ -38,6 +38,18 @@ const { title, ogImage = "https://tuatmcc.com/images/og-image.png" } =
     <slot name="head" />
 
     <Font cssVariable="--font-family-orbitron" preload />
+    {/*
+      Japanese body text. Self-hosting it through astro:assets inlined ~250
+      @font-face rules (one per unicode-range slice) into every page's HTML and
+      made the build fetch hundreds of files, so it is loaded from Google Fonts,
+      which serves only the slices a page uses and caches the stylesheet.
+    */}
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap"
+    />
   </head>
   <body>
     <NavDrawer>

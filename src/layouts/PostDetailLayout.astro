@@ -2,8 +2,10 @@
 import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import Navbar from "@components/Navbar.astro";
+import PageBackdrop from "@components/PageBackdrop.astro";
 import PostDetailHeader from "@components/pages/posts/PostDetailHeader.astro";
-import PostsBackdrop from "@components/pages/posts/PostsBackdrop.astro";
+import Toc from "@components/Toc.astro";
+import { authorsOf } from "@libs/entry";
 import { Icon } from "astro-icon/components";
 import GlobalLayout from "./GlobalLayout.astro";
 
@@ -17,12 +19,11 @@ const { title } = post.data;
 const titleText = `${title} | MCCマイクロコンピュータークラブ`;
 const ogImage = `${Astro.site}/posts/${post.id}/og-image.png`;
 const { Content, headings } = await render(post);
-
-const authors: string[] = post.data.author
-  ? [post.data.author]
-  : post.data.authors
-    ? post.data.authors
-    : [];
+const authors = authorsOf(post.data);
+const pageUrl = new URL(`/posts/${post.id}`, Astro.site ?? Astro.url).href;
+const shareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(
+  titleText,
+)}&url=${encodeURIComponent(pageUrl)}`;
 ---
 
 <GlobalLayout title={titleText} ogImage={ogImage}>
@@ -33,103 +34,73 @@ const authors: string[] = post.data.author
   />
 
   <Navbar />
-  <PostsBackdrop>
-    <div class="mx-auto flex max-w-5xl gap-8 px-4 py-8">
-      <article class="bg-base-100/95 border-divider mx-auto flex w-3xl max-w-full flex-1 flex-col gap-12 border px-6 py-8 backdrop-blur-xs md:px-10">
+  <PageBackdrop plain>
+    <div class="mx-auto grid max-w-6xl gap-6 px-3 pt-6 pb-24 sm:px-6 lg:grid-cols-[minmax(0,1fr)_16rem] lg:px-10 lg:pt-10">
+      <article class="panel min-w-0 px-5 py-8 sm:px-10 sm:py-12 lg:px-14">
         <PostDetailHeader data={post.data} />
-        <div
-          class:list={[
-            "prose dark:prose-invert overflow-hidden",
-            "prose-h1:border-l-12 prose-h1:border-primary prose-h1:pl-3 prose-h1:border-b-2 prose-h1:text-2xl",
-            "prose-h2:border-l-8 prose-h2:border-primary prose-h2:pl-2 prose-h2:border-b-2",
-            "prose-h3:border-primary prose-h3:border-l-4 prose-h3:pl-2",
-            "prose-code:rounded-sm",
-          ]}
-        >
+
+        <div class="prose dark:prose-invert article-prose prose-code:rounded-sm mt-12 max-w-none overflow-hidden">
           <Content />
         </div>
-        <div class="flex flex-col gap-4 py-8 pb-24">
+
+        <footer class="rule mt-16 flex flex-wrap items-center justify-between gap-6 border-t pt-8">
           <div class="flex flex-wrap gap-2">
             {authors.map((author) => (
               <a
                 href={`https://github.com/${author}`}
-                aria-label="author's github profile"
-                class="hover:bg-base-200 flex cursor-pointer items-center gap-1 rounded-sm border p-2 text-xs duration-200"
+                class="hud cut text-base-content/80 hover:text-primary inline-flex h-10 items-center gap-2 px-4 text-sm transition-colors [--cut:8px]"
               >
-                <Icon name="ri:github-fill" class="h-4 w-4" />
-                <span>{author}</span>
+                <Icon
+                  name="ri:github-fill"
+                  class="h-4 w-4"
+                  aria-hidden="true"
+                />
+                {author}
               </a>
             ))}
           </div>
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-4">
-              <a
-                class="hover:bg-base-200 cursor-pointer rounded-sm p-2 duration-200"
-                href={`https://x.com/intent/tweet?text=${encodeURIComponent(
-                  titleText,
-                )}&url=${encodeURIComponent(Astro.site + post.id)}`}
-                aria-label="Share on X"
-              >
-                <Icon name="ri:twitter-x-fill" class="h-6 w-6" />
-              </a>
-              <button
-                class="hover:bg-base-200 cursor-pointer rounded-sm p-2 duration-200"
-                onclick="navigator.clipboard.writeText(location.href)"
-                aria-label="copy link to clipboard"
-              >
-                <Icon name="ri:link-m" class="h-6 w-6" />
-              </button>
-            </div>
-            <div class="flex items-center gap-4">
-              <a
-                class="hover:bg-base-200 cursor-pointer rounded-sm p-2 duration-200"
-                href={`https://github.com/tuatmcc/hp-md-content/edit/main/posts/${post.id}/index.md`}
-                aria-label="Edit on GitHub"
-              >
-                <Icon name="ri:code-s-slash-fill" class="h-6 w-6" />
-              </a>
-            </div>
+          <div class="flex gap-2">
+            <a href={shareUrl} class="icon-btn hud cut" aria-label="X で共有">
+              <Icon name="ri:twitter-x-fill" class="h-5 w-5" />
+            </a>
+            <button
+              type="button"
+              class="icon-btn hud cut cursor-pointer"
+              onclick="navigator.clipboard.writeText(location.href)"
+              aria-label="リンクをコピー"
+            >
+              <Icon name="ri:link-m" class="h-5 w-5" />
+            </button>
+            <a
+              href={`https://github.com/tuatmcc/hp-md-content/edit/main/posts/${post.id}/index.md`}
+              class="icon-btn hud cut"
+              aria-label="GitHub で編集"
+            >
+              <Icon name="ri:code-s-slash-fill" class="h-5 w-5" />
+            </a>
           </div>
-        </div>
+        </footer>
       </article>
 
-      <div class="top-navbar-with-margin border-primary bg-base-100/85 sticky hidden h-fit max-h-120 flex-col gap-4 border-l p-4 backdrop-blur-xs lg:flex">
-        <h1 class="border-primary border-b px-2 py-1 text-lg font-bold">
-          目次
-        </h1>
-        <div class="flex flex-col gap-2 overflow-y-auto pl-4">
-          {headings.map(({ depth, text, slug }) => (
-            <a
-              href={`#${slug}`}
-              class:list={[
-                "text-sm hover:underline",
-                depth === 3 ? "ml-4" : "",
-                depth > 3 ? "hidden" : "flex",
-              ]}
-            >
-              {text}
-            </a>
-          ))}
+      <aside class="hidden lg:block">
+        <div class="panel sticky top-[calc(var(--spacing-navbar)+2rem)] max-h-[calc(100dvh-var(--spacing-navbar)-4rem)] overflow-y-auto p-5">
+          <Toc headings={headings} />
         </div>
-      </div>
+      </aside>
     </div>
-  </PostsBackdrop>
+  </PageBackdrop>
 </GlobalLayout>
 
-<script is:inline>
-  const fixedHeaderOffset = 80;
-  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener("click", (e) => {
-      e.preventDefault();
-      const href = anchor.getAttribute("href");
-      if (href === null) return;
-      const targetId = href.slice(1);
-      const target = document.querySelector(`#${CSS.escape(targetId)}`);
-      if (target === null) return;
-      window.scrollTo({
-        top: target.offsetTop - fixedHeaderOffset,
-        behavior: "smooth",
-      });
-    });
-  });
-</script>
+<style>
+  .icon-btn {
+    --cut: 8px;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    transition: color 0.2s;
+  }
+  .icon-btn:hover {
+    color: var(--color-primary);
+  }
+</style>

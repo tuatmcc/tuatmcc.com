@@ -1,0 +1,84 @@
+---
+/**
+ * Page numbers for a paginated list. `base` is the list's first page
+ * (/posts, /posts/tags/blog, /workshops); page n lives at `${base}/${n}`.
+ * Nothing is drawn when everything fits on one page.
+ */
+import type { Page } from "astro";
+import { Icon } from "astro-icon/components";
+
+export interface Props {
+  page: Page<unknown>;
+  base: string;
+}
+
+const { page, base } = Astro.props;
+const hrefOf = (n: number) => (n === 1 ? base : `${base}/${n}`);
+const numbers = Array.from({ length: page.lastPage }, (_, i) => i + 1);
+---
+
+{page.lastPage > 1 && (
+  <nav aria-label="ページ" class="font-orbitron flex items-center gap-2">
+    {page.url.prev ? (
+      <a href={page.url.prev} class="cell hud" aria-label="前のページ">
+        <Icon name="ri:arrow-left-line" class="h-4 w-4" aria-hidden="true" />
+      </a>
+    ) : (
+      <span class="cell is-off" aria-hidden="true">
+        <Icon name="ri:arrow-left-line" class="h-4 w-4" />
+      </span>
+    )}
+    {numbers.map((n) => (
+      <a
+        href={hrefOf(n)}
+        class:list={["cell hud", n === page.currentPage && "is-current"]}
+        aria-current={n === page.currentPage ? "page" : undefined}
+      >
+        {String(n).padStart(2, "0")}
+      </a>
+    ))}
+    {page.url.next ? (
+      <a href={page.url.next} class="cell hud" aria-label="次のページ">
+        <Icon name="ri:arrow-right-line" class="h-4 w-4" aria-hidden="true" />
+      </a>
+    ) : (
+      <span class="cell is-off" aria-hidden="true">
+        <Icon name="ri:arrow-right-line" class="h-4 w-4" />
+      </span>
+    )}
+  </nav>
+)}
+
+<style>
+  .cell {
+    --cut: 8px;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - var(--cut)),
+      calc(100% - var(--cut)) 100%,
+      0 100%
+    );
+    transition: color 0.2s;
+  }
+  a.cell:hover {
+    color: var(--color-primary);
+  }
+  .cell.is-current {
+    --hud-line: var(--color-primary);
+    --hud-bg: var(--color-primary);
+    color: var(--color-primary-content);
+  }
+  .cell.is-current:hover {
+    color: var(--color-primary-content);
+  }
+  .cell.is-off {
+    color: color-mix(in oklab, var(--color-base-content) 25%, transparent);
+  }
+</style>

@@ -1,0 +1,97 @@
+---
+import Logo from "@assets/logo.svg";
+import SectionHeading from "@components/SectionHeading.astro";
+import { Icon } from "astro-icon/components";
+
+const links = [
+  { href: "/posts/tags/news", label: "Recent Activities" },
+  { href: "https://x.com/tuatmcc", label: "X (main)", external: true },
+  { href: "https://x.com/tuatkyopro", label: "X (kyopro)", external: true },
+];
+
+const mccfetch = [
+  ["Host", "Tokyo University of Agriculture and Technology"],
+  ["Uptime", "since 1980"],
+  ["Members", "30+ active members"],
+  ["Room", "Student Activities Building B"],
+  ["Locale", "ja_JP.UTF-8"],
+];
+---
+
+<div class="mx-auto grid h-full w-full max-w-7xl content-center gap-12 px-6 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-16 lg:px-10">
+  <div>
+    <SectionHeading label="About" title="What is MCC?" ja="MCCについて" />
+    <p class="mt-10 max-w-xl text-lg leading-loose lg:text-xl">
+      マイクロコンピュータークラブ（MCC）は、東京農工大学のプログラミングサークルです。講習会や合宿を開いたり、競プロやWeb開発、ゲーム制作をしたりしています。
+    </p>
+    <ul class="mt-10 grid max-w-md gap-3">
+      {links.map(({ href, label, external }) => (
+        <li>
+          <a
+            href={href}
+            class="hud-btn hud-btn-ghost cut h-14 w-full justify-between px-6 text-base"
+            {...(external
+              ? { target: "_blank", rel: "noopener noreferrer" }
+              : {})}
+          >
+            {label}
+            <Icon
+              name={external ? "ri:arrow-right-up-line" : "ri:arrow-right-line"}
+              class="h-5 w-5"
+              aria-hidden="true"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  {/* mccfetch: the club as `neofetch` output */}
+  <div
+    class="hud cut-2 hidden [--cut:24px] lg:block"
+    style="--hud-bg: var(--color-gray-900)"
+  >
+    <p class="font-orbitron border-b border-white/10 px-8 py-3 text-sm tracking-[0.24em] text-gray-400">
+      Terminal
+    </p>
+    <div class="fetch p-8 font-mono text-base leading-relaxed text-gray-100 xl:text-lg">
+      <p class="fetch-line">
+        <span class="text-secondary">&gt;</span> mccfetch
+      </p>
+      <div class="mt-6 flex gap-8">
+        <Logo class="fetch-line h-32 w-32 shrink-0 xl:h-40 xl:w-40" />
+        <div class="min-w-0">
+          <p class="fetch-line text-secondary">mcc@tuat</p>
+          <p class="fetch-line overflow-hidden whitespace-nowrap text-gray-500">
+            ------------------------------
+          </p>
+          {mccfetch.map(([k, v]) => (
+            <p class="fetch-line">
+              <span class="text-secondary">{k}</span>: {v}
+            </p>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* lines appear one by one when the section first comes into view */
+  .fetch-line {
+    opacity: 0;
+    transition: opacity 0.2s steps(2);
+  }
+  :global([data-active] .fetch-line) {
+    opacity: 1;
+  }
+</style>
+
+<script>
+  // stagger the lines without hard-coding nth-child rules
+  document
+    .querySelectorAll<HTMLElement>(".fetch .fetch-line")
+    .forEach((el, i) => {
+      el.style.transitionDelay = `${0.15 + i * 0.09}s`;
+    });
+</script>

@@ -1,0 +1,28 @@
+---
+/**
+ * Section title: a large English word in the primary colour, with the Japanese
+ * name under it after a short rule ("— MCCについて"). `title` is the full
+ * English heading for assistive tech and sits under the big label.
+ */
+export interface Props {
+  label: string;
+  title?: string;
+  ja?: string;
+  level?: "h1" | "h2";
+}
+const { label, title, ja, level = "h2" } = Astro.props;
+const Tag = level;
+---
+
+<header class="section-heading">
+  <Tag class="font-orbitron text-primary text-[clamp(3rem,6vw,5.5rem)] leading-none font-normal tracking-[0.01em]">
+    {label}
+    {title && <span class="sr-only"> — {title}</span>}
+  </Tag>
+  {ja && (
+    <p class="mt-4 flex items-center gap-3 text-sm font-bold tracking-[0.16em]">
+      <span class="bg-primary h-px w-6" aria-hidden="true" />
+      {ja}
+    </p>
+  )}
+</header>

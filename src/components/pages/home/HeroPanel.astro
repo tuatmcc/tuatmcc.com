@@ -1,0 +1,94 @@
+---
+/* The logo cube itself is drawn by ParticleStage (fixed canvas); this panel only holds the type. */
+const words = ["MICRO", "COMPUTER", "CLUB"];
+---
+
+<div class="relative mx-auto grid h-full w-full max-w-7xl content-end px-6 pb-10 lg:content-center lg:px-10 lg:pb-0">
+  <h1 class="hero-title font-orbitron text-base-content">
+    <span class="sr-only">MCC 東京農工大学マイクロコンピュータークラブ / </span>
+    {words.map((w, i) => (
+      <span class="hero-word block" style={`--w:${i}`}>
+        {w}
+      </span>
+    ))}
+  </h1>
+
+  <p class="hero-sub mt-8 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+    <span class="font-orbitron text-primary text-2xl font-bold tracking-[0.12em]">
+      MCC
+    </span>
+    <span class="text-base-content/70 text-sm tracking-[0.06em] sm:tracking-[0.16em]">
+      東京農工大学 マイクロコンピュータークラブ
+    </span>
+  </p>
+
+  <div class="hero-sub mt-8 flex flex-wrap gap-4">
+    <a href="/join" class="hud-btn cut">
+      Join our Discord
+    </a>
+    <a href="/posts/tags/news" class="hud-btn hud-btn-ghost cut">
+      Recent Activities
+    </a>
+  </div>
+</div>
+
+<p
+  id="scroll-hint"
+  class="scroll-hint font-orbitron text-base-content/60 absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs tracking-[0.3em] lg:flex"
+  aria-hidden="true"
+>
+  Scroll
+  <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor">
+    <path d="M12 4v16M6 14l6 6 6-6" />
+  </svg>
+</p>
+
+<style>
+  .hero-title {
+    /* "COMPUTER" is the longest line; the floor keeps it inside a 375px phone */
+    font-size: clamp(2.5rem, 7.2vw, 8rem);
+    font-weight: 400;
+    line-height: 0.92;
+    letter-spacing: 0.02em;
+  }
+
+  /* entrance: words rise in one after another while the cube assembles */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-word,
+    .hero-sub {
+      animation: hero-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .hero-word {
+      animation-delay: calc(0.15s + var(--w) * 0.12s);
+    }
+    .hero-sub {
+      animation-delay: 0.7s;
+    }
+  }
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      translate: 0 0.4em;
+    }
+  }
+
+  /* the hint fades out once the page has started to scroll, and back at the top */
+  .scroll-hint {
+    transition:
+      opacity 0.4s ease,
+      visibility 0.4s;
+  }
+  .scroll-hint.is-gone {
+    opacity: 0;
+    visibility: hidden;
+  }
+</style>
+
+<script>
+  const hint = document.querySelector<HTMLElement>("#scroll-hint");
+  if (hint) {
+    const sync = () => hint.classList.toggle("is-gone", scrollY > 40);
+    addEventListener("scroll", sync, { passive: true });
+    sync();
+  }
+</script>

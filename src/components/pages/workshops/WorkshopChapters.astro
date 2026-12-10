@@ -1,0 +1,57 @@
+---
+/** The pages of one workshop, numbered like the site menu; the open one in primary. */
+import type { CollectionEntry } from "astro:content";
+
+export interface Props {
+  pages: CollectionEntry<"workshopPages">[];
+  activePageId: string;
+}
+
+const { pages, activePageId } = Astro.props;
+---
+
+<ol class="rule border-t">
+  {pages.map((page, i) => (
+    <li class="rule border-b">
+      <a
+        href={`/workshops/${page.id}`}
+        class="chapter"
+        aria-current={page.id === activePageId ? "page" : undefined}
+      >
+        <span class="font-orbitron chapter-num">
+          {String(i + 1).padStart(2, "0")}
+        </span>
+        <span>{page.data.title}</span>
+      </a>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .chapter {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 0.5rem;
+    padding-block: 0.75rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: color-mix(in oklab, var(--color-base-content) 75%, transparent);
+    transition: color 0.2s;
+  }
+  .chapter-num {
+    padding-top: 0.15rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+  }
+  .chapter:hover,
+  .chapter[aria-current] {
+    color: var(--color-primary);
+  }
+  .chapter[aria-current] {
+    font-weight: 700;
+  }
+  .chapter[aria-current] .chapter-num {
+    color: var(--color-primary);
+  }
+</style>

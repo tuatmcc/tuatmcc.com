@@ -1,0 +1,37 @@
+---
+import Circle from "@assets/decorations/circle.svg";
+import SectionHeading from "@components/SectionHeading.astro";
+import { Icon } from "astro-icon/components";
+---
+
+<div class="mx-auto grid h-full w-full max-w-6xl content-center grid-cols-[minmax(0,1fr)] gap-12 px-6 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:px-10">
+  <div>
+    <SectionHeading label="Recruit" title="Join us" />
+    <p class="mt-8 max-w-lg leading-loose [word-break:auto-phrase]">
+      東京農工大学マイクロコンピュータークラブでは、部員を随時募集しています。技術力に自信がある方もない方も歓迎です。
+    </p>
+    <p class="mt-4 max-w-lg leading-loose [word-break:auto-phrase]">
+      MCCのDiscordサーバーに入って、新歓イベントに参加したり、活動の様子を覗いたりしてみましょう。農工大生なら誰でも入れます。
+    </p>
+    <div class="mt-10 flex flex-wrap gap-4">
+      <a href="/join" class="hud-btn cut">
+        <Icon name="ri:discord-fill" class="h-5 w-5" aria-hidden="true" />
+        Join our Discord
+      </a>
+    </div>
+  </div>
+
+  <a
+    href="/join"
+    class="group relative mx-auto hidden aspect-square w-72 place-items-center lg:grid"
+    aria-label="Join our Discord"
+  >
+    <Circle class="text-primary absolute inset-0 h-full w-full opacity-40 transition-transform duration-700 group-hover:rotate-90" />
+    <span class="border-primary absolute inset-6 rounded-full border"></span>
+    <Icon
+      name="ri:discord-fill"
+      class="text-primary h-28 w-28 transition-transform duration-300 group-hover:scale-105"
+      aria-hidden="true"
+    />
+  </a>
+</div>

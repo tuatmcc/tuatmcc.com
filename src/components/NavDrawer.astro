@@ -1,125 +1,408 @@
 ---
+/**
+ * Site menu: a full-screen <dialog> that opens from the menu button as a circle
+ * growing outwards, and shrinks back into it when closed.
+ * The button is hidden on wide screens when the page has the Navbar (its links are
+ * already on screen); pages without the Navbar keep it at every width.
+ */
 import { Icon } from "astro-icon/components";
-import TypoGraphy from "../assets/decorations/typography-technology.svg";
+import WordmarkLogo from "../assets/wordmark-logo.svg";
 
 const links = [
-  { href: "/", label: "Home" },
-  { href: "/posts/tags/news", label: "News" },
-  { href: "/posts/tags/blog", label: "Blog" },
-  { href: "/workshops", label: "Workshops" },
-  { href: "/booklet", label: "Booklet" },
+  { href: "/", label: "Home", ja: "ホーム" },
+  { href: "/posts/tags/news", label: "News", ja: "お知らせ" },
+  { href: "/posts/tags/blog", label: "Blog", ja: "ブログ" },
+  { href: "/workshops", label: "Workshops", ja: "講習会資料" },
+  { href: "/booklet", label: "Booklet", ja: "部誌" },
 ];
 
 const socialLinks = [
-  { href: "https://x.com/tuatmcc", icon: "ri:twitter-x-fill" },
-  { href: "https://x.com/tuatkyopro", icon: "ri:twitter-x-fill" },
-  { href: "https://github.com/tuatmcc", icon: "ri:github-fill" },
+  {
+    href: "https://x.com/tuatmcc",
+    icon: "ri:twitter-x-fill",
+    label: "X",
+    handle: "@tuatmcc",
+  },
+  {
+    href: "https://x.com/tuatkyopro",
+    icon: "ri:twitter-x-fill",
+    label: "X",
+    handle: "@tuatkyopro(競プロ)",
+  },
+  {
+    href: "https://github.com/tuatmcc",
+    icon: "ri:github-fill",
+    label: "GitHub",
+    handle: "tuatmcc",
+  },
 ];
 
-const drawerId = "global-sidebar";
-
-export interface Props {
-  withBar?: boolean;
-}
+const path = Astro.url.pathname;
+const isCurrent = (href: string) =>
+  href === "/" ? path === "/" : path.startsWith(href);
 ---
 
-<div class="drawer drawer-end">
-  <input id={drawerId} type="checkbox" class="drawer-toggle" />
-  <div class="drawer-content">
-    <slot />
-    <label
-      id="global-sidebar-toggle"
-      for={drawerId}
-      class="fixed top-2 right-2 z-10 p-2 hover:cursor-pointer"
-      aria-label="toggle sidebar"
-    >
-      <Icon name="ri:menu-fill" class="h-8 w-8" />
-    </label>
-  </div>
+<slot />
 
-  <div class="drawer-side z-10">
-    <label
-      for={drawerId}
-      class="drawer-overlay"
-      aria-label="close sidebar"
-    ></label>
+<button
+  type="button"
+  class="menu-toggle"
+  aria-label="メニューを開く"
+  aria-haspopup="dialog"
+  aria-controls="site-menu"
+>
+  <span class="burger" aria-hidden="true">
+    <i></i>
+    <i></i>
+    <i></i>
+  </span>
+</button>
 
-    <div
-      class="menu grid h-dvh w-80 max-w-10/12 p-0"
-      style={{
-        clipPath:
-          "polygon(0 0, 0 30%, 60px calc(30% + 60px), 60px calc(100% - 160px), 0 calc(100% - 100px), 0 100%, 100% 100%, 100% 0)",
-      }}
+<dialog id="site-menu" class="site-menu" aria-label="メニュー">
+  <div class="menu-dots" aria-hidden="true"></div>
+  <div class="site-menu-inner">
+    <header class="flex h-[var(--spacing-navbar)] items-center px-4 lg:px-6">
+      <a href="/" aria-label="MCC ホーム">
+        <WordmarkLogo class="h-8 w-auto" />
+      </a>
+    </header>
+    <button
+      type="button"
+      class="menu-toggle is-open"
+      aria-label="メニューを閉じる"
+      data-close
     >
-      <div class="relative flex flex-col overflow-y-hidden bg-gray-800 p-2 pl-16">
-        <label
-          class="absolute top-0 right-0 z-20 h-16 w-16"
-          for={drawerId}
-          aria-label="close sidebar"
-        >
-          <Icon name="ri:close-fill" class="h-16 w-16 p-4 text-gray-50" />
-        </label>
-        <TypoGraphy class="pointer-events-none absolute h-full w-auto py-4 text-gray-700" />
-        <div class="flex h-full w-full flex-col justify-between overflow-y-auto pt-24 pl-8">
-          <ul class="flex flex-col gap-8">
-            {links.map((link) => (
-              <li class="font-orbitron relative flex text-2xl tracking-wider text-gray-100 after:h-0.5 after:w-0 after:bg-white after:duration-200 hover:after:w-full">
-                <a href={link.href} class="flex w-full justify-end p-2">
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <div class="relative">
-            <div class="absolute top-0 right-0 bottom-0 w-[4px] bg-blue-600"></div>
-            <ul class="relative flex flex-col gap-8 p-4">
-              {socialLinks.map((socialLink) => (
-                <li class="flex">
-                  <a
-                    href={socialLink.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="flex flex-1 justify-end"
-                  >
-                    <Icon
-                      name={socialLink.icon}
-                      class="h-6 w-6 text-gray-200"
-                    />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div
-        class="fixed top-0 h-[30%] w-[60px] bg-blue-600"
-        style={{
-          clipPath:
-            "polygon(20px 0, 22px 0, 22px 20%, 60px calc(20% + 38px), 60px calc(20% + 50px), 20px calc(20% + 12px))",
-        }}
-      ></div>
-      <div
-        class="fixed top-0 h-[30%] w-[60px] bg-blue-600"
-        style={{
-          clipPath:
-            "polygon(20px calc(20% + 22px), 60px calc(20% + 62px), 60px calc(20% + 74px), 20px calc(20% + 36px))",
-        }}
-      ></div>
-      <div
-        class="fixed top-0 h-[30%] w-[60px] bg-blue-600"
-        style={{
-          clipPath:
-            "polygon(20px calc(20% + 46px), 60px calc(20% + 86px), 60px calc(20% + 98px), 20px calc(20% + 60px))",
-        }}
-      ></div>
-      <div
-        class="fixed top-0 h-[30%] w-[60px] bg-blue-600"
-        style={{
-          clipPath:
-            "polygon(58px calc(20% + 86px), 60px calc(20% + 86px), 60px calc(20% + 160px), 58px calc(20% + 160px))",
-        }}
-      ></div>
-    </div>
+      <span class="burger" aria-hidden="true">
+        <i></i>
+        <i></i>
+        <i></i>
+      </span>
+    </button>
+
+    <nav
+      class="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-6 lg:px-10"
+      aria-label="サイト"
+    >
+      <ol class="grid gap-2 sm:gap-4">
+        {links.map(({ href, label, ja }, i) => (
+          <li class="menu-item" style={`--i:${i}`}>
+            <a
+              href={href}
+              class="menu-link"
+              aria-current={isCurrent(href) ? "page" : undefined}
+            >
+              <span class="font-orbitron menu-num">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span class="font-orbitron menu-label">{label}</span>
+              <span class="menu-ja">{ja}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <footer
+      class="menu-item mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 pb-10 sm:flex-row sm:items-end sm:justify-between lg:px-10"
+      style={`--i:${links.length}`}
+    >
+      <a href="/join" class="hud-btn cut w-fit">
+        <Icon name="ri:discord-fill" class="h-5 w-5" aria-hidden="true" />
+        Join our Discord
+      </a>
+      <ul class="grid gap-2 text-sm">
+        {socialLinks.map(({ href, icon, label, handle }) => (
+          <li>
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-primary inline-flex items-center gap-2 transition-colors"
+            >
+              <Icon name={icon} class="h-4 w-4" aria-hidden="true" />
+              <span class="font-orbitron text-xs tracking-[0.12em]">
+                {label}
+              </span>
+              <span class="text-base-content/70">{handle}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </footer>
   </div>
-</div>
+</dialog>
+
+<style>
+  /* ---------- the button (hamburger ⇄ ×) */
+  .menu-toggle {
+    position: fixed;
+    top: calc((var(--spacing-navbar) - 3rem) / 2);
+    right: 0.75rem;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    cursor: pointer;
+  }
+  /* the menu covers the page's scrollbar, so the cross sits that much further in */
+  .menu-toggle.is-open {
+    right: calc(0.75rem + var(--scrollbar, 0px));
+  }
+  /* wide screens with the Navbar: the links are already in the bar */
+  @media (min-width: 1024px) {
+    :global(body:has(nav[aria-label="グローバル"])) .menu-toggle:not(.is-open) {
+      display: none;
+    }
+  }
+  .burger {
+    position: relative;
+    width: 1.75rem;
+    height: 1rem;
+  }
+  .burger i {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: currentColor;
+    transition:
+      translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+      rotate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.2s,
+      width 0.2s;
+  }
+  .burger i:nth-child(1) {
+    top: 0;
+  }
+  .burger i:nth-child(2) {
+    top: calc(50% - 1px);
+    width: 70%;
+    left: 30%;
+  }
+  .burger i:nth-child(3) {
+    bottom: 0;
+  }
+  .menu-toggle:hover .burger i:nth-child(2) {
+    width: 100%;
+    left: 0;
+  }
+  /* once the menu is shown (a frame after it opens) the lines fold into a 45° cross,
+     so the change animates; removing is-shown on close folds them back */
+  .site-menu.is-shown .is-open .burger i:nth-child(1) {
+    translate: 0 calc(0.5rem - 1px);
+    rotate: 45deg;
+  }
+  .site-menu.is-shown .is-open .burger i:nth-child(2) {
+    opacity: 0;
+  }
+  .site-menu.is-shown .is-open .burger i:nth-child(3) {
+    translate: 0 calc(-0.5rem + 1px);
+    rotate: -45deg;
+  }
+
+  /* ---------- the menu */
+  .site-menu {
+    position: fixed;
+    inset: 0;
+    /* inset: 0 fills exactly the visible screen; 100vw / 100dvh can come up short on phones */
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--color-base-content);
+    background: var(--color-base-100);
+    overscroll-behavior: contain;
+  }
+  .site-menu::backdrop {
+    background: transparent;
+  }
+  /* the same square-dot field as the home page: colour columns masked down to rows */
+  .menu-dots {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    --dot-color: color-mix(
+      in oklab,
+      var(--color-base-content) 14%,
+      transparent
+    );
+    background: linear-gradient(to right, var(--dot-color) 2px, transparent 0) 0
+      0 / 6px 6px;
+    mask: linear-gradient(to bottom, #000 2px, transparent 0) 0 0 / 6px 6px;
+  }
+  :global(.dark) .menu-dots {
+    --dot-color: rgb(255 255 255 / 0.13);
+  }
+  .site-menu-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
+  .menu-link {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    align-items: baseline;
+    column-gap: 1rem;
+    padding-block: 0.25rem;
+  }
+  /* phones: the Japanese name sits under the English one */
+  .menu-ja {
+    grid-column: 2;
+  }
+  @media (min-width: 640px) {
+    .menu-link {
+      grid-template-columns: 3rem auto 1fr;
+    }
+    .menu-ja {
+      grid-column: auto;
+    }
+  }
+  .menu-num {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+  }
+  .menu-label {
+    position: relative;
+    font-size: clamp(2rem, 8vw, 5.5rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+  .menu-label::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0.05em;
+    width: 0;
+    height: 2px;
+    background: currentColor;
+    transition: width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .menu-ja {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  }
+  .menu-link:hover .menu-label,
+  .menu-link:focus-visible .menu-label,
+  .menu-link[aria-current="page"] .menu-label,
+  .menu-link[aria-current="page"] .menu-num {
+    color: var(--color-primary);
+  }
+  .menu-link:hover .menu-label::after,
+  .menu-link:focus-visible .menu-label::after {
+    width: 100%;
+  }
+
+  /* items rise in once the circle has mostly opened */
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-item {
+      opacity: 0;
+      translate: 0 1.25rem;
+    }
+    .site-menu.is-shown .menu-item {
+      opacity: 1;
+      translate: 0 0;
+      transition:
+        opacity 0.4s ease calc(0.18s + var(--i) * 0.06s),
+        translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)
+          calc(0.18s + var(--i) * 0.06s);
+    }
+  }
+</style>
+
+<script>
+  import { must } from "@libs/dom";
+
+  const menu = must<HTMLDialogElement>("#site-menu");
+  const opener = must<HTMLButtonElement>(".menu-toggle:not([data-close])");
+  const closer = must<HTMLButtonElement>("#site-menu [data-close]");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const EASE = "cubic-bezier(0.7, 0, 0.2, 1)";
+  let anim: Animation | undefined;
+
+  // a circle centred on the button, big enough to reach the farthest corner
+  function circle(): [string, string] {
+    const r = opener.getBoundingClientRect();
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    const far = Math.hypot(
+      Math.max(x, innerWidth - x),
+      Math.max(y, innerHeight - y),
+    );
+    return [
+      `circle(0px at ${x}px ${y}px)`,
+      `circle(${far}px at ${x}px ${y}px)`,
+    ];
+  }
+
+  function open() {
+    if (menu.open) return;
+    // hiding the page's scrollbar widens the screen; the cross keeps the
+    // hamburger's place by taking the scrollbar's width as extra margin
+    document.documentElement.style.setProperty(
+      "--scrollbar",
+      `${innerWidth - document.documentElement.clientWidth}px`,
+    );
+    document.documentElement.style.overflow = "hidden";
+    menu.showModal();
+    // let the browser draw the closed state (hamburger, hidden items) first, so
+    // adding is-shown animates the cross and the items instead of jumping to them
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => menu.classList.add("is-shown"));
+    });
+    if (motion.matches) return;
+    anim?.cancel();
+    anim = menu.animate(
+      { clipPath: circle() },
+      { duration: 650, easing: EASE },
+    );
+  }
+
+  function finishClose() {
+    menu.close();
+    document.documentElement.style.overflow = "";
+    document.documentElement.style.removeProperty("--scrollbar");
+    opener.focus();
+  }
+
+  function close() {
+    if (!menu.open) return;
+    menu.classList.remove("is-shown");
+    if (motion.matches) {
+      finishClose();
+      return;
+    }
+    anim?.cancel();
+    anim = menu.animate(
+      { clipPath: circle().toReversed() },
+      { duration: 480, easing: EASE, fill: "forwards" },
+    );
+    anim.addEventListener("finish", () => {
+      finishClose();
+      anim?.cancel();
+    });
+  }
+
+  opener.addEventListener("click", open);
+  closer.addEventListener("click", close);
+  // Esc: play the closing animation instead of vanishing
+  menu.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    close();
+  });
+  // a link to the page that is already open (or a #hash on it) just closes the menu
+  menu.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest("a");
+    if (a && a.pathname === location.pathname && !a.target) close();
+  });
+</script>
