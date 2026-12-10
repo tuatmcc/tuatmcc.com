@@ -113,6 +113,7 @@
 
   const canvas = must<HTMLCanvasElement>("#particle-stage");
   const field = must<HTMLElement>("#dot-field");
+  const recruit = must<HTMLElement>("#recruit");
   const ctx = canvas.getContext("2d");
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const points = sampleLogo();
@@ -208,8 +209,12 @@
       0.16,
       (view.mobile ? 0.55 : 1) - scrollY / (view.h * 0.9),
     );
+    // by the Discord section the cube sinks into the background grid: its dots sit on
+    // the grid's own dots, so fading the colour out leaves exactly the plain background
+    const top = recruit.getBoundingClientRect().top;
+    const quiet = Math.min(1, Math.max(0, (view.h * 0.8 - top) / (view.h * 0.4)));
     const s = dotSize();
-    ctx.globalAlpha = fade;
+    ctx.globalAlpha = fade * (1 - quiet);
     for (const p of particles) {
       if (!still) step(p, t);
       ctx.fillStyle = p.c;
