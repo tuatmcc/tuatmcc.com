@@ -201,8 +201,9 @@ const isCurrent = (href: string) =>
   .site-menu {
     position: fixed;
     inset: 0;
-    width: 100vw;
-    height: 100dvh;
+    /* inset: 0 fills exactly the visible screen; 100vw / 100dvh can come up short on phones */
+    width: auto;
+    height: auto;
     max-width: none;
     max-height: none;
     margin: 0;

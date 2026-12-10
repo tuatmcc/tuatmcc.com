@@ -67,6 +67,8 @@ const panels = [
     position: relative;
     min-height: 100svh;
     display: grid;
+    /* the column never grows past the screen, whatever a panel's text would like */
+    grid-template-columns: minmax(0, 1fr);
     padding-block: calc(var(--spacing-navbar) + 2rem) 4rem;
   }
 
