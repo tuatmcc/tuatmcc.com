@@ -78,8 +78,35 @@
   // sample the logo into points in its own 0..1 space, one per STEP × STEP logo pixels
   const SAMPLE = 128;
   const STEP = 2;
+  // average alpha (0-255) a cell needs to get a dot
+  const CELL_COVERAGE = 90;
   const MOUSE = { force: 0.08, r2: 3600 };
   const FINGER = MOUSE;
+
+  // the colour of the dot for the STEP × STEP cell at (x, y), or undefined when the
+  // cell is too empty. Judging the whole cell (not one pixel of it) keeps slanted
+  // edges and the outline's tips from losing dots to anti-aliasing.
+  function cellColor(
+    img: Readonly<Uint8ClampedArray>,
+    x: number,
+    y: number,
+  ): string | undefined {
+    let covered = 0;
+    let best = -1;
+    let bestAlpha = 0;
+    for (let i = 0; i < STEP * STEP; i++) {
+      const k = ((y + Math.floor(i / STEP)) * SAMPLE + x + (i % STEP)) * 4;
+      const alpha = img[k + 3] ?? 0;
+      covered += alpha;
+      // a partly covered pixel has no reliable colour; take the most covered one
+      if (alpha > bestAlpha) {
+        bestAlpha = alpha;
+        best = k;
+      }
+    }
+    if (best < 0 || covered / (STEP * STEP) < CELL_COVERAGE) return undefined;
+    return `rgb(${img[best]},${img[best + 1]},${img[best + 2]})`;
+  }
 
   function sampleLogo(): Point[] {
     const off = document.createElement("canvas");
@@ -94,15 +121,11 @@
     }
     const img = octx.getImageData(0, 0, SAMPLE, SAMPLE).data;
     const points: Point[] = [];
+    // one dot per STEP × STEP cell
     for (let y = 0; y < SAMPLE; y += STEP) {
       for (let x = 0; x < SAMPLE; x += STEP) {
-        const k = (y * SAMPLE + x) * 4;
-        if ((img[k + 3] ?? 0) >= 200)
-          points.push({
-            u: x / SAMPLE,
-            v: y / SAMPLE,
-            c: `rgb(${img[k]},${img[k + 1]},${img[k + 2]})`,
-          });
+        const c = cellColor(img, x, y);
+        if (c !== undefined) points.push({ u: x / SAMPLE, v: y / SAMPLE, c });
       }
     }
     return points;
