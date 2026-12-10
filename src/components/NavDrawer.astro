@@ -145,6 +145,10 @@ const isCurrent = (href: string) =>
     height: 3rem;
     cursor: pointer;
   }
+  /* the menu covers the page's scrollbar, so the cross sits that much further in */
+  .menu-toggle.is-open {
+    right: calc(0.75rem + var(--scrollbar, 0px));
+  }
   /* wide screens with the Navbar: the links are already in the bar */
   @media (min-width: 1024px) {
     :global(body:has(nav[aria-label="グローバル"])) .menu-toggle:not(.is-open) {
@@ -343,6 +347,12 @@ const isCurrent = (href: string) =>
 
   function open() {
     if (menu.open) return;
+    // hiding the page's scrollbar widens the screen; the cross keeps the
+    // hamburger's place by taking the scrollbar's width as extra margin
+    document.documentElement.style.setProperty(
+      "--scrollbar",
+      `${innerWidth - document.documentElement.clientWidth}px`,
+    );
     document.documentElement.style.overflow = "hidden";
     menu.showModal();
     // let the browser draw the closed state (hamburger, hidden items) first, so
@@ -361,6 +371,7 @@ const isCurrent = (href: string) =>
   function finishClose() {
     menu.close();
     document.documentElement.style.overflow = "";
+    document.documentElement.style.removeProperty("--scrollbar");
     opener.focus();
   }
 
