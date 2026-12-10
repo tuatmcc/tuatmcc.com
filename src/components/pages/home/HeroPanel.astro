@@ -34,13 +34,15 @@ const words = ["MICRO", "COMPUTER", "CLUB"];
 
 <p
   id="scroll-hint"
-  class="scroll-hint font-orbitron text-base-content/60 absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-xs tracking-[0.3em] lg:flex"
+  class="scroll-hint font-orbitron text-base-content/70 absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center text-base tracking-[0.3em] lg:bottom-8 lg:text-lg"
   aria-hidden="true"
 >
-  Scroll
-  <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor">
-    <path d="M12 4v16M6 14l6 6 6-6" />
-  </svg>
+  <span class="hint-body flex flex-col items-center gap-2">
+    Scroll
+    <svg viewBox="0 0 24 24" class="h-7 w-7" fill="none" stroke="currentColor">
+      <path d="M12 4v16M6 14l6 6 6-6" />
+    </svg>
+  </span>
 </p>
 
 <style>
@@ -81,6 +83,17 @@ const words = ["MICRO", "COMPUTER", "CLUB"];
   .scroll-hint.is-gone {
     opacity: 0;
     visibility: hidden;
+  }
+  /* it blinks slowly, on the inner box so the fade-out above still works */
+  @media (prefers-reduced-motion: no-preference) {
+    .hint-body {
+      animation: hint-blink 1.8s ease-in-out infinite;
+    }
+  }
+  @keyframes hint-blink {
+    50% {
+      opacity: 0.25;
+    }
   }
 </style>
 
